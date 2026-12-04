@@ -1,0 +1,13 @@
+{
+  "name": "agentic-flow",
+  "displayName": "Agentic Flow",
+  "version": "0.1.0",
+  "description": "Flujo agéntico genérico para cualquier proyecto: refinar historias, planificar, implementar con TDD, revisar PRs, generar pruebas E2E, remediar vulnerabilidades y hacer backports.",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Configura agentic-flow en este proyecto con /agentic-flow-init",
+    "Refina las historias pendientes del tracker con /agentic-flow-refine",
+    "Planifica o implementa una historia del tracker con /agentic-flow-plan"
+  ],
+  "author": "agentic-flow"
+}

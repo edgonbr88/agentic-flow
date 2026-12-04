@@ -1,0 +1,16 @@
+{
+  "name": "agentic-flow-local",
+  "owner": {
+    "name": "agentic-flow"
+  },
+  "metadata": {
+    "description": "Marketplace local del plugin agentic-flow"
+  },
+  "plugins": [
+    {
+      "name": "agentic-flow",
+      "source": "./",
+      "description": "Flujo agéntico genérico: refinar, planificar, implementar, revisar, probar, remediar vulnerabilidades y backport."
+    }
+  ]
+}

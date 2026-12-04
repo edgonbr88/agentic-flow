@@ -1,0 +1,17 @@
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# OS & editor artifacts
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+
+# Local secrets
+.env
+.env.*
+
+# Internal planning notes (local only)
+claude-code/docs/superpowers/

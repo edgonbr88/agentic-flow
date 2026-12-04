@@ -1,0 +1,81 @@
+# Configuración del proyecto
+
+## Ubicación
+
+- Archivo único: `.agents/agentic-flow.yaml` en la **raíz del proyecto**. En un proyecto de un solo repo la raíz es el repo; en un workspace multi-repo es la carpeta que contiene los repos.
+- Para encontrarla, sube desde el directorio actual hasta hallar `.agents/agentic-flow.yaml` (por ejemplo: `d=$PWD; while [ "$d" != / ] && [ ! -f "$d/.agents/agentic-flow.yaml" ]; do d=$(dirname "$d"); done; echo "$d"`).
+- La **raíz del proyecto** es la carpeta que contiene ese `.agents/`. Todas las rutas relativas de la config (`repos[].path`, `knowledge.primary`, `knowledge.docs`, `rules_dir`, `artifacts_dir`, `testing.suite_path`) se resuelven contra la raíz.
+- Si no existe: detente y responde "No encontré `.agents/agentic-flow.yaml` — ejecuta `/agentic-flow-init` en la raíz del proyecto".
+
+## Esquema
+
+Lee la config con `read_file` / `view_file` (es YAML legible; no hace falta parser).
+
+| Clave | Tipo / valores | Default | Uso |
+|---|---|---|---|
+| `version` | `1` | `1` | versión del esquema |
+| `language` | código de idioma (`es`, `en`, `pt`…) | `es` | idioma de artefactos, commits y PRs |
+| `vcs.provider` | `gitlab` \| `github` \| `bitbucket` \| `custom` | — | proveedor del repositorio |
+| `vcs.access` | `mcp` \| `cli` \| `api` | — | cómo se ejecutan las operaciones (ver `core/vcs/overview.md`) |
+| `vcs.deployment` | `cloud` \| `self-hosted` | `cloud` | GitLab self-managed, GitHub Enterprise Server, Bitbucket Data Center |
+| `vcs.host` | URL | según proveedor | p. ej. `https://gitlab.com` |
+| `vcs.mcp_server` | nombre del servidor MCP | `null` | si `access: mcp` |
+| `vcs.mcp_tools` | mapa operación → nombre de herramienta MCP | `{}` | sobrescribe el preset del servidor |
+| `vcs.auth.type` | `bearer` \| `basic` \| `none` | `bearer` | si `access: api` |
+| `vcs.auth.token_env` | nombre de variable de entorno | — | token |
+| `vcs.auth.user_env` | nombre de variable de entorno | `null` | usuario/email (solo `basic`) |
+| `vcs.repos[]` | lista | — | repos del proyecto |
+| `vcs.repos[].name` / `.path` / `.remote` | texto | — | nombre, ruta del clon local relativa a la raíz, path remoto (`grupo/repo`, `owner/repo`) |
+| `vcs.repos[].layer` | texto | `null` | capa o responsabilidad (ayuda a revisar y planificar) |
+| `vcs.repos[].commands.format` / `.test` / `.build` | comando o `null` | `null` | comandos que corren implementor y remediator |
+| `branches.integration` | rama | `develop` | destino de PRs de features y fixes |
+| `branches.production` | rama | `main` | rama productiva (origen del backport) |
+| `branches.feature` | patrón con `{key}` | `feature/{key}` | rama del implementor |
+| `branches.fix` | patrón con `{slug}` | `fix/{slug}` | rama del remediator |
+| `branches.backport` | patrón con `{production}`, `{integration}`, `{date}` | `backport/{production}-to-{integration}-{date}` | rama del backport |
+| `tracker.provider` | `jira` \| `trello` \| `github-issues` \| `linear` \| `custom` \| `none` | — | tracker de historias |
+| `tracker.access` / `.deployment` / `.host` / `.mcp_server` / `.mcp_tools` | igual que en `vcs` | — | Jira Server/DC = `self-hosted` |
+| `tracker.auth.type` | `bearer` \| `basic` \| `key-token` \| `none` | — | Jira Cloud: `basic` (email + API token); Jira Server/DC: `bearer` (PAT); Trello: `key-token` |
+| `tracker.auth.token_env` / `.user_env` / `.key_env` | nombres de variables | — | `key_env` solo para `key-token` |
+| `tracker.project` | texto | — | Jira: project key; Trello: board id; GitHub Issues: `owner/repo` |
+| `tracker.assignee` | `me` \| id \| `null` | `me` | filtro de "mis historias" |
+| `tracker.states.<estado>` | nombre o lista de nombres reales | — | estados lógicos: `to_refine`, `ready`, `in_progress`, `in_review`, `done` |
+| `tracker.id_prefix` | texto o `null` | `null` | solo trackers sin claves nativas (Trello): `TS` → `TS-07` |
+| `knowledge.primary` | ruta | `PROJECT_KNOWLEDGE.md` | archivo de conocimiento vivo |
+| `knowledge.docs` | lista de rutas | `[]` | documentos adicionales de solo lectura |
+| `knowledge.rules_dir` | ruta | `.agents/rules` | `coding-rules.md`, `review-rules.md`, `story-template.md`, `testing.md`, `planning.md` |
+| `knowledge.feedback` | `selective` \| `off` | `selective` | mantenimiento del archivo de conocimiento |
+| `testing.framework` | `playwright` \| `selenium` \| `cypress` \| `webdriverio` \| `custom` | — | framework E2E |
+| `testing.language` | `typescript` \| `javascript` \| `python` \| `java` | — | lenguaje de los tests |
+| `testing.suite_path` | ruta o `null` | `null` | suite E2E existente; `null` = scripts standalone |
+| `testing.base_url_env` | nombre de variable | `E2E_BASE_URL` | URL del ambiente |
+| `testing.auth` | `manual` \| `storage-state` \| `env-credentials` | `manual` | cómo inician sesión los tests |
+| `testing.report` | `junit` \| `json` | `junit` | formato que el usuario entrega de vuelta |
+| `security.sources` | lista: `gitlab-vuln-report` \| `github-dependabot` \| `snyk-csv` \| `local-scan` | `[]` | fuentes de vulnerabilidades |
+| `security.scope` | grupo (GitLab) u org (GitHub) | `null` | alcance del modo automático |
+| `security.token_env` | nombre de variable | — | token para leer vulnerabilidades |
+| `security.auto_gate` | `start` | `start` | compuerta única al inicio del modo automático |
+| `security.skip_uncloned` | bool | `true` | repos sin clon local se omiten y se reportan |
+| `security.severities` | lista | `[CRITICAL, HIGH]` | severidades a remediar |
+| `security.registry_notes` | texto | `null` | notas del registro de artefactos (Artifactory, Nexus…) |
+| `security.java_home` | ruta o `null` | `null` | JDK a usar; `null` = detectar |
+| `review.post_comments` | bool | `false` | el reviewer publica comentarios en el PR |
+| `artifacts_dir` | ruta | `.agentic` | artefactos por historia en `<artifacts_dir>/stories/<KEY>/` |
+
+## Validación
+
+Antes de actuar, cada rol verifica **solo las claves que necesita** (ver la tabla de cada skill de rol). Si falta una clave o tiene un valor no permitido:
+
+- Detente sin hacer cambios.
+- Responde: "Falta `<clave>` en `.agents/agentic-flow.yaml` (o su valor `<valor>` no es válido). Ejecuta `/agentic-flow-init check` o `/agentic-flow-init edit <sección>`."
+- Si estás en modo subagente, devuélvelo como `NEEDS_INPUT` con `gate: config`.
+
+Verifica también que las rutas que vas a usar existen (`repos[].path`, `knowledge.primary`, `rules_dir`); una ruta inexistente se reporta igual que una clave faltante.
+
+## Secretos
+
+- La config guarda **nombres** de variables de entorno, nunca valores.
+- Nunca pidas al usuario que pegue un token en el chat. Si falta, indica qué variable definir y dónde (`~/.bashrc`/`~/.zshrc`, o un `.env` fuera de git cargado con `set -a; source <archivo>; set +a`).
+- Para comprobar si una variable está definida usa `test -n "$NOMBRE" && echo definida`; nunca `echo $NOMBRE`.
+- No incluyas tokens en commits, artefactos, descripciones de PR ni en el archivo de conocimiento.
+- Los scripts de `<PLUGIN_ROOT>/scripts/` reciben el **nombre** de la variable (`--token-env`, `--user-env`, `--key-env`) y salen con código 2 si no está definida.

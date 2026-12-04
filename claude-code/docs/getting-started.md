@@ -1,0 +1,84 @@
+# Primeros pasos con agentic-flow
+
+## 1. Init
+
+1. Instala el plugin (ver `README.md`) y define las variables de entorno del modo API que
+   vayas a usar.
+2. Abre Claude Code en la raíz del proyecto o workspace y ejecuta `/agentic-flow:init`.
+3. Responde las preguntas. Cada una trae un valor propuesto a partir de lo detectado: el
+   remote git, los CLIs autenticados, los servidores MCP y el stack de cada repo.
+4. En el paso de conocimiento:
+   - Adopta un documento existente, o genera uno nuevo. Para generarlo responde las
+     preguntas iniciales, deja que analice los repos y contesta la entrevista hasta que
+     digas "suficiente".
+   - Revisa el índice propuesto antes de que lo escriba.
+5. Revisa `.claude/agentic-flow.yaml` y ajusta las reglas de `.claude/rules/` a tu
+   equipo.
+6. Ejecuta `/agentic-flow:init check` para probar cada integración en modo lectura.
+
+## 2. Una historia de punta a punta
+
+```
+/agentic-flow:refine PROJ-123      # o sin argumento: lista los ítems por refinar
+/agentic-flow:plan PROJ-123
+/agentic-flow:implement PROJ-123
+/agentic-flow:review <url del PR>
+/agentic-flow:test PROJ-123        # genera los scripts y te da el comando
+# … ejecutas las pruebas y obtienes el reporte JUnit …
+/agentic-flow:test results e2e/results/junit.xml PROJ-123
+```
+
+Los artefactos quedan en `<artifacts_dir>/stories/PROJ-123/`: `refinement.md`, `spec.md`,
+`plan.md`, `test-plan.md`, `e2e/`, `test-results.md` y `correction-plan.md`.
+
+También puedes pedirlo en lenguaje natural y Claude delega en el agente: "usa el agente
+planner para PROJ-123".
+
+## 3. Compuertas en modo subagente
+
+Un subagente no puede conversar con el usuario. Cuando un rol corre como subagente y
+llega a una compuerta (por ejemplo, confirmar las ramas a crear), termina con:
+
+```
+## NEEDS_INPUT
+gate: implement-start
+state_file: .agentic/stories/PROJ-123/.state-implement.md
+questions:
+  1. ¿Creo la rama feature/PROJ-123 desde develop en api y web? — opciones: a) sí b) solo en api c) cancelar (recomendada: a)
+```
+
+1. La sesión principal te hace esas preguntas.
+2. Retoma el mismo subagente (SendMessage) con tus respuestas, o lanza uno nuevo
+   indicándole el `state_file`.
+3. El subagente lee `state_file` y continúa desde la compuerta.
+
+Si lo prefieres, ejecuta el comando de la skill directamente. En la sesión principal las
+compuertas se preguntan sin este intermedio.
+
+## 4. Conocimiento compartido entre subagentes paralelos
+
+En la remediación automática, cada repo lo atiende un `vuln-remediator` en paralelo. Para
+que no editen el archivo de conocimiento al mismo tiempo:
+
+- Ninguno lo edita. Cada uno termina su reporte con:
+
+```
+## KNOWLEDGE_CANDIDATES
+- sección: Tecnologías y versiones — api usa Jackson 2.18.x; el fix del CVE-… está en 2.18.10+ — componentes: api
+```
+
+- La sesión principal junta los candidatos, descarta duplicados y lo que ya está escrito,
+  y aplica la regla de registro selectivo una sola vez.
+
+## 5. Remediación y backport
+
+- `/agentic-flow:remediate`:
+  1. Obtiene los hallazgos de las fuentes configuradas.
+  2. Separa los secretos detectados y te los reporta como urgentes.
+  3. Omite los repos sin clon local.
+  4. Te muestra una sola tabla para aprobar y, tras aprobarla, abre un PR por repo en
+     paralelo.
+- `/agentic-flow:backport`:
+  1. Crea la rama de backport y mergea la rama de integración.
+  2. Si hay conflictos, se detiene para que los resuelvas.
+  3. Abre el PR con el aviso de mergear con merge commit.

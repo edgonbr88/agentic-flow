@@ -1,0 +1,7 @@
+{
+  "name": "agentic-flow",
+  "version": "0.1.0",
+  "description": "Flujo agéntico genérico: refinar, planificar, implementar, revisar, probar, remediar vulnerabilidades y backport, para GitLab/GitHub/Bitbucket y Jira/Trello/otros trackers.",
+  "license": "MIT",
+  "keywords": ["agents", "workflow", "gitlab", "github", "bitbucket", "jira", "trello", "e2e", "security"]
+}

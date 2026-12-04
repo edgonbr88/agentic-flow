@@ -1,0 +1,85 @@
+# Configuración de agentic-flow para este proyecto.
+# La genera /agentic-flow:init; puedes editarla a mano. Esquema completo:
+# skills/shared/config.md del plugin. Los secretos NUNCA van aquí: solo nombres de
+# variables de entorno.
+version: 1
+language: es                          # idioma de artefactos, commits y PRs
+
+vcs:
+  provider: <gitlab|github|bitbucket|custom>
+  access: <mcp|cli|api>
+  deployment: cloud                   # cloud | self-hosted
+  host: <https://gitlab.com | https://github.com | https://bitbucket.org | URL propia>
+  mcp_server: null                    # nombre del servidor MCP/conector si access: mcp
+  mcp_tools: {}                       # operación → herramienta MCP (lo completa init si no hay preset)
+  auth:                               # si access: api
+    type: bearer                      # bearer | basic | none
+    token_env: <VARIABLE_DEL_TOKEN>
+    user_env: null                    # solo basic
+  repos:
+    - name: <repo>
+      path: <ruta-del-clon-relativa-a-la-raiz>
+      remote: <grupo/repo | owner/repo | workspace/repo>
+      layer: <capa o responsabilidad>
+      commands:
+        format: null                  # p. ej. ./gradlew spotlessApply, npm run format
+        test: null                    # p. ej. ./gradlew test, npm test, pytest
+        build: null                   # p. ej. ./gradlew clean build, npm run build
+
+branches:
+  integration: <develop|dev|main>     # destino de PRs de features y fixes
+  production: <main|master>
+  feature: "feature/{key}"
+  fix: "fix/{slug}"
+  backport: "backport/{production}-to-{integration}-{date}"
+
+tracker:
+  provider: <jira|trello|github-issues|linear|custom|none>
+  access: <mcp|cli|api>
+  deployment: cloud                   # cloud | self-hosted (Jira Server/DC)
+  host: <URL del tracker>
+  mcp_server: null
+  mcp_tools: {}
+  auth:                               # si access: api
+    type: <basic|bearer|key-token>    # Jira Cloud: basic; Jira Server/DC: bearer; Trello: key-token
+    token_env: <VARIABLE_DEL_TOKEN>
+    user_env: null                    # Jira Cloud: variable con el email
+    key_env: null                     # Trello: variable con la API key
+  project: <project key | board id | owner/repo | equipo>
+  assignee: me
+  states:                             # estado lógico → nombre(s) real(es); null si no aplica
+    to_refine: null
+    ready: null
+    in_progress: null
+    in_review: null
+    done: null
+  id_prefix: null                     # solo trackers sin claves nativas (Trello): p. ej. TS
+
+knowledge:
+  primary: PROJECT_KNOWLEDGE.md       # archivo de conocimiento vivo
+  docs: []                            # documentos adicionales de solo lectura
+  rules_dir: .claude/rules
+  feedback: selective                 # selective | off
+
+testing:
+  framework: <playwright|selenium|cypress|webdriverio|custom>
+  language: <typescript|javascript|python|java>
+  suite_path: null                    # suite E2E existente; null = scripts standalone
+  base_url_env: E2E_BASE_URL
+  auth: manual                        # manual | storage-state | env-credentials
+  report: junit                       # junit | json
+
+security:
+  sources: []                         # gitlab-vuln-report | github-dependabot | snyk-csv | local-scan
+  scope: null                         # grupo (GitLab) u org (GitHub) para el modo automático
+  token_env: null
+  auto_gate: start                    # compuerta única al inicio del modo automático
+  skip_uncloned: true                 # repos sin clon local se omiten y se reportan
+  severities: [CRITICAL, HIGH]
+  registry_notes: null                # notas del registro de artefactos (Artifactory, Nexus…)
+  java_home: null                     # null = detectar
+
+review:
+  post_comments: false                # el reviewer publica comentarios en el PR
+
+artifacts_dir: .agentic               # artefactos en <artifacts_dir>/stories/<KEY>/

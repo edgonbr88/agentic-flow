@@ -1,0 +1,91 @@
+# Configuración de agentic-flow para un proyecto startup multi-repo (GitHub + Trello).
+# Copiar a <raíz del proyecto>/.claude/agentic-flow.yaml
+version: 1
+language: es
+
+vcs:
+  provider: github
+  access: cli                  # gh auth login
+  deployment: cloud
+  host: https://github.com
+  mcp_server: null
+  mcp_tools: {}
+  auth:
+    type: bearer
+    token_env: GITHUB_TOKEN
+    user_env: null
+  repos:
+    - name: app-be
+      path: app-be
+      remote: acme-startup/app-be
+      layer: backend (Spring Boot 3 / Java)
+      commands: { format: null, test: ./mvnw test, build: ./mvnw clean verify }
+    - name: app-migrations
+      path: app-migrations
+      remote: acme-startup/app-migrations
+      layer: migraciones DDL (dbmate, PostgreSQL 16)
+      commands: { format: null, test: null, build: null }
+    - name: app-fe
+      path: app-fe
+      remote: acme-startup/app-fe
+      layer: frontend (Angular 18+)
+      commands: { format: null, test: npm test, build: npm run build }
+
+branches:
+  integration: main            # ajustar a develop si se adopta gitflow
+  production: main
+  feature: "feature/{key}"
+  fix: "fix/{slug}"
+  backport: "backport/{production}-to-{integration}-{date}"
+
+tracker:
+  provider: trello
+  access: api                  # scripts/trello.py
+  deployment: cloud
+  host: https://api.trello.com
+  mcp_server: null
+  mcp_tools: {}
+  auth:
+    type: key-token
+    key_env: TRELLO_API_KEY
+    token_env: TRELLO_TOKEN
+  project: <TRELLO_BOARD_ID>   # reemplazar por el ID real del tablero
+  assignee: null
+  states:
+    to_refine: "To Refine"
+    ready: "To Do"
+    in_progress: "Doing"       # verificar nombres reales con: trello.py lists --board <id>
+    in_review: null
+    done: "Done"
+  id_prefix: APP               # títulos [APP-XX]
+
+knowledge:
+  primary: PROJECT_KNOWLEDGE.md
+  docs:
+    - docs/architecture-mvp.md
+    - app-migrations/migrations/
+  rules_dir: .claude/rules
+  feedback: selective
+
+testing:
+  framework: playwright
+  language: typescript
+  suite_path: null             # sin suite E2E: scripts standalone en artifacts_dir
+  base_url_env: E2E_BASE_URL
+  auth: env-credentials
+  report: junit
+
+security:
+  sources: [github-dependabot, local-scan]
+  scope: null
+  token_env: GITHUB_TOKEN
+  auto_gate: start
+  skip_uncloned: true
+  severities: [CRITICAL, HIGH]
+  registry_notes: null
+  java_home: null
+
+review:
+  post_comments: false
+
+artifacts_dir: .agentic
