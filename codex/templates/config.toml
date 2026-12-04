@@ -1,0 +1,13 @@
+# Fragmento opcional para .codex/config.toml del proyecto destino.
+# Integra esta tabla con la configuración existente; no reemplaces todo el archivo.
+# Requiere registrar el marketplace e instalar el plugin según README.md.
+[plugins."agentic-flow@agentic-flow-codex-local"]
+enabled = true
+
+# Las conexiones MCP se configuran por separado, según el proveedor elegido.
+# Ejemplo de estructura (sustituye la URL antes de habilitar):
+# [mcp_servers.tracker]
+# url = "https://tracker.example.com/mcp"
+
+# Los roles se descubren en .codex/agents/*.toml o ~/.codex/agents/*.toml.
+# Heredan el modelo y las capacidades de la sesión; no necesitan overrides aquí.

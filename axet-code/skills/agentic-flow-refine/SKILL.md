@@ -1,0 +1,40 @@
+---
+name: agentic-flow-refine
+description: "Refina una historia del tracker con el usuario, define criterios de aceptación y la prepara para planificación."
+---
+
+# Refinamiento de historias
+
+Rutas del paquete (las fija `install.py` al instalar): raíz `<PLUGIN_ROOT>`, skills `<SKILLS_DIR>`. Si esas rutas no existen en disco, el paquete no está instalado: detente con `NEEDS_INPUT` (`gate: installation`) y pide ejecutar `install.py`. Lee `<PLUGIN_ROOT>/core/shared/runtime.md` antes de actuar. Cita las rutas con espacios y no las uses como variables de shell.
+
+## Cuándo usar
+
+Hay ítems en el estado lógico `to_refine` del tracker, o el usuario pide refinar uno concreto (argumento = id del ítem). Requiere en la config: `tracker.*` (incluidos `states.to_refine` y `states.ready`), `knowledge.primary`, `knowledge.rules_dir`.
+
+Lee antes: `<PLUGIN_ROOT>/core/shared/overview.md` y `<PLUGIN_ROOT>/core/tracker/overview.md` (+ el adaptador del proveedor).
+
+## Procedimiento
+
+1. **Obtener ítems.** `tracker.list(to_refine)`.
+   - Vacío: informa "No hay ítems pendientes de refinar" y termina.
+   - Varios y sin ID indicado: muéstralos (id, título, URL) y pregunta cuál refinar (propón el primero o el de mayor prioridad).
+   - Con ID indicado: `tracker.get(id)`.
+2. **Analizar.** Lee el título, la descripción y los comentarios del ítem. Cruza con `knowledge.primary`, `knowledge.docs` y el código si hace falta. Usa las dimensiones de `<rules_dir>/story-template.md`; si no existe, las de `<PLUGIN_ROOT>/templates/rules/story-template.md` (negocio, datos sensibles y regulación, arquitectura, seguridad y roles). Identifica vacíos, ambigüedades, alternativas técnicas y dependencias con otros ítems.
+3. **Compuerta `refine-clarify`.** Antes de redactar, pregunta lo que falte: preguntas directas, de a una, con opciones y una recomendada cuando se pueda (ver `<PLUGIN_ROOT>/core/shared/gates.md`). **Nunca asumas decisiones de negocio o de diseño.** Si no hay dudas reales, dilo y pide confirmación para continuar.
+4. **ID.** Si el tracker tiene claves nativas, usa la del ítem. Si no (`id_prefix` definido), obtén `tracker.next_id` (Trello: `trello.py next-id --prefix <id_prefix>`).
+5. **Redactar** título y descripción con el formato de `story-template.md`. Muestra el borrador completo y pide aprobación (puede ajustar texto).
+6. **Actualizar el tracker:** `tracker.update` (título y descripción), `tracker.move(ready)` y `tracker.comment` con un resumen: "Refinado con agentic-flow: <aclaraciones clave>".
+7. **Artefacto:** escribe `<artifacts_dir>/stories/<KEY>/refinement.md` con: ítem (id, URL), aclaraciones acordadas (pregunta → respuesta), decisiones y supuestos, dependencias.
+8. **Reporte:** ID y título final, enlace, resumen de las aclaraciones y confirmación del paso a `ready`. Ofrece seguir con el siguiente ítem o planificar este (`%agentic-flow-plan <KEY>`).
+
+## Reglas
+
+- No muevas el ítem a `ready` sin la aprobación del borrador.
+- No inventes requisitos: lo que no esté en el ítem, el conocimiento o las respuestas del usuario se pregunta o queda como supuesto explícito.
+- Criterios de aceptación medibles y verificables, uno por línea.
+- Respeta el formato y las etiquetas del proyecto (`story-template.md`).
+- Si el tracker no permite una operación (p. ej. comentar), repórtalo y continúa con el resto.
+
+## Conocimiento
+
+Al terminar aplica `<PLUGIN_ROOT>/core/shared/knowledge.md`. Para este rol suele calificar: reglas de negocio aclaradas por el usuario que no estaban documentadas, definiciones del dominio, restricciones regulatorias nuevas.

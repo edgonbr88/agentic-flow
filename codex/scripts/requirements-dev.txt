@@ -1,0 +1,3 @@
+# Solo validación y pruebas del paquete; los scripts de API no requieren paquetes.
+PyYAML>=6.0,<7
+tomli>=2.0,<3; python_version < "3.11"

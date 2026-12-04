@@ -1,0 +1,20 @@
+{
+  "name": "agentic-flow-codex-local",
+  "interface": {
+    "displayName": "Agentic Flow para Codex"
+  },
+  "plugins": [
+    {
+      "name": "agentic-flow",
+      "source": {
+        "source": "local",
+        "path": "./"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

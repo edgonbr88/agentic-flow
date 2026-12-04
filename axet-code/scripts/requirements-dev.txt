@@ -1,0 +1,2 @@
+# Solo validación y pruebas del paquete; los scripts de API no requieren paquetes.
+PyYAML>=6.0,<7

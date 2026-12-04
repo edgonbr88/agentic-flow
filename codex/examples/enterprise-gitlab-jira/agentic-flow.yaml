@@ -1,0 +1,102 @@
+# Configuración de agentic-flow para un workspace enterprise multi-repo (GitLab + Jira).
+# Copiar a <workspace>/.codex/agentic-flow.yaml (la raíz que contiene los repos).
+version: 1
+language: es
+
+vcs:
+  provider: gitlab
+  access: mcp
+  deployment: cloud
+  host: https://gitlab.com
+  mcp_server: gitlab-mcp       # configurado en ~/.codex/config.toml
+  mcp_tools: {}
+  auth:                        # respaldo si se usa access: api
+    type: bearer
+    token_env: GITLAB_TOKEN
+    user_env: null
+  repos:
+    - name: acme-api
+      path: acme-api
+      remote: acme-org/platform/acme-api
+      layer: lógica de negocio (Java 21 / Spring Boot / Gradle)
+      commands:
+        format: ./gradlew spotlessApply
+        test: ./gradlew test
+        build: ./gradlew clean build
+    - name: acme-web
+      path: acme-web
+      remote: acme-org/platform/acme-web
+      layer: frontend (Angular 20 / RxJS)
+      commands:
+        format: null
+        test: npm test
+        build: npm run build
+    - name: acme-gateway
+      path: acme-gateway
+      remote: acme-org/platform/acme-gateway
+      layer: gateway (Spring Cloud Gateway + OpenAPI)
+      commands:
+        format: null
+        test: ./gradlew test
+        build: ./gradlew clean build
+    - { name: acme-auth, path: acme-auth, remote: acme-org/platform/acme-auth, layer: autenticación y directorio }
+    - { name: acme-migrations, path: acme-migrations, remote: acme-org/platform/acme-migrations, layer: esquema y migraciones de BD (Liquibase) }
+
+branches:
+  integration: dev
+  production: main
+  feature: "feature/{key}"
+  fix: "fix/{slug}"
+  backport: "backport/{production}-to-{integration}-{date}"
+
+tracker:
+  provider: jira
+  access: mcp
+  deployment: cloud
+  host: https://acme.atlassian.net
+  mcp_server: jira-mcp         # configurado en ~/.codex/config.toml
+  mcp_tools: {}
+  auth:                        # respaldo si se usa access: api (scripts/jira.py)
+    type: basic
+    token_env: JIRA_API_TOKEN
+    user_env: JIRA_EMAIL
+  project: ACME
+  assignee: me
+  states:
+    to_refine: null
+    ready: null
+    in_progress: ["In Progress", "En desarrollo"]
+    in_review: null
+    done: null
+  id_prefix: null              # Jira tiene claves nativas (ACME-1234)
+
+knowledge:
+  primary: PROJECT_KNOWLEDGE.md
+  docs: []
+  rules_dir: .codex/rules
+  feedback: selective
+
+testing:
+  framework: playwright
+  language: typescript
+  suite_path: acme-web/e2e     # suite existente con page objects y fixtures
+  base_url_env: E2E_BASE_URL   # p. ej. https://app.dev.example.com
+  auth: manual                 # login SSO: pausa en modo headed
+  report: junit
+
+security:
+  sources: [gitlab-vuln-report]
+  scope: acme-org/platform
+  token_env: GITLAB_VULN_API_TOKEN   # definido en <workspace>/.env (permisos 600, fuera de git)
+  auto_gate: start
+  skip_uncloned: true
+  severities: [CRITICAL, HIGH]
+  registry_notes: >
+    Registro corporativo: credenciales en gradle.properties local (no commitear).
+    El pipeline de frontend ejecuta npm ci sin --legacy-peer-deps.
+  java_home: null                    # se detecta; Gradle 8.x requiere Java 21
+
+review:
+  post_comments: false
+
+artifacts_dir: .agentic              # artefactos en <artifacts_dir>/stories/<KEY>/

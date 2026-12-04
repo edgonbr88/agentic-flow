@@ -1,0 +1,86 @@
+# Primeros pasos con agentic-flow en aXet.code
+
+## 1. Preparar el proyecto
+
+Instala el paquete y, si quieres delegar en los roles, sus agentes según
+[README.md](../README.md). Abre una sesión nueva de aXet.code en la raíz del proyecto
+o workspace y selecciona las skills escribiendo `%agentic-flow-`.
+
+```text
+%agentic-flow-init
+%agentic-flow-init check
+```
+
+Durante el init confirma proveedores, comandos de cada repo, ramas y estados del
+tracker. Adopta un documento de conocimiento o genera uno mediante la entrevista.
+Revisa `.axet-code/agentic-flow.yaml` y las reglas de `.axet-code/rules/`. El bloque de
+`AGENTS.md` es opcional y tiene marcadores propios de aXet.code.
+
+## 2. Completar una historia
+
+Escribe estas peticiones en el chat, avanzando después de revisar cada resultado:
+
+```text
+%agentic-flow-refine PROJ-123
+%agentic-flow-plan PROJ-123
+%agentic-flow-implement PROJ-123
+%agentic-flow-review <url-del-PR>
+%agentic-flow-test PROJ-123
+```
+
+El plan debe tener `Estado: LISTO` antes de implementar. La implementación ejecuta
+los tests del proyecto antes de abrir PRs. La skill de E2E genera los scripts y
+te entrega el comando; tú los ejecutas y devuelves el reporte:
+
+```text
+%agentic-flow-test results e2e/results/junit.xml PROJ-123
+```
+
+Los artefactos quedan en `<artifacts_dir>/stories/PROJ-123/`: `refinement.md`,
+`spec.md`, `plan.md`, `test-plan.md`, `e2e/`, `test-results.md` y, si hay fallos,
+`correction-plan.md`.
+
+## 3. Trabajar con agentes
+
+Para delegar explícitamente, pide: «Usa el agente agentic-flow-planner para
+planificar PROJ-123». Si el entorno no permite agentes, invoca la skill en la
+sesión principal; su resultado y compuertas son los mismos.
+
+Un agente con una decisión pendiente devuelve, por ejemplo:
+
+```text
+## NEEDS_INPUT
+gate: implement-start
+state_file: .agentic/stories/PROJ-123/.state-implement.md
+questions:
+  1. ¿La implementación debe abarcar api y web, o solo api?
+```
+
+La sesión principal presenta la pregunta y devuelve tu respuesta literal al
+agente. Usa la operación de continuación disponible; si no puede reactivarlo,
+continúa desde ese estado con otro agente o secuencialmente. No repite permisos
+ya concedidos para el mismo alcance. El revisor, que no escribe archivos,
+devuelve su estado en el mensaje con `state_file: none`.
+
+## 4. Remediación, backport y conocimiento
+
+`%agentic-flow-remediate` obtiene hallazgos, excluye secretos y repos sin clon,
+presenta los cambios y, tras su aprobación, procesa cada repo. Delega cuando el
+entorno lo permite, con un solo escritor por repo; en otro caso trabaja en
+secuencia. Si el ciclo de verificación no progresa, reporta el bloqueo.
+
+`%agentic-flow-backport` prepara el PR de producción hacia integración. Si hay
+conflictos, solicita la decisión necesaria antes de continuar. Ningún rol hace
+merge del PR.
+
+Los subagentes que trabajan en paralelo no escriben el conocimiento compartido;
+devuelven candidatos:
+
+```text
+## KNOWLEDGE_CANDIDATES
+- sección: Integraciones — el gateway requiere regenerar el contrato al cambiar la API — componentes: api, gateway
+```
+
+La sesión principal descarta duplicados y consolida solo información duradera.
+El reviewer devuelve candidatos sin editar el documento. Puedes desactivar el
+mantenimiento automático con `knowledge.feedback: off`.

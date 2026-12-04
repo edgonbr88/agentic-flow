@@ -1,0 +1,32 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "agentic-flow",
+  "version": "0.1.0",
+  "description": "Flujo de desarrollo para Codex: refinar, planificar, implementar, revisar, probar, remediar vulnerabilidades y hacer backports.",
+  "author": {
+    "name": "agentic-flow"
+  },
+  "keywords": [
+    "workflow",
+    "gitlab",
+    "github",
+    "bitbucket",
+    "jira",
+    "trello",
+    "e2e",
+    "security"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Agentic Flow",
+        "shortDescription": "Desarrollo guiado con configuración independiente por proyecto",
+        "developerName": "agentic-flow",
+        "category": "Productivity",
+        "defaultPrompt": [
+          "Configura agentic-flow en este proyecto con $agentic-flow:init"
+        ]
+      }
+    }
+  }
+}
