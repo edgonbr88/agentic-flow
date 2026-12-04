@@ -3,18 +3,29 @@
 ## 1. Preparar el proyecto
 
 Instala el paquete y, si quieres delegar en los roles, sus agentes según
-[README.md](../README.md). Abre una sesión nueva de Codex en la raíz del proyecto
-o workspace y selecciona las skills desde `$` o `/skills`.
+[README.md](../README.md). No necesitas tokens ni accesos todavía. Abre una sesión
+nueva de Codex en la raíz del proyecto o workspace y selecciona las skills desde `$` o `/skills`.
 
 ```text
 $agentic-flow:init
-$agentic-flow:init check
 ```
 
-Durante el init confirma proveedores, comandos de cada repo, ramas y estados del
-tracker. Adopta un documento de conocimiento o genera uno mediante la entrevista.
+Durante el init indica qué herramientas usas (GitLab o GitHub, Jira o Trello, etc.),
+cómo accederás a ellas, los comandos de cada repo y las ramas. Los estados del tracker
+se leen cuando haya acceso; si aún no lo hay, quedan pendientes. Adopta un documento de conocimiento o genera uno mediante la entrevista.
 Revisa `.codex/agentic-flow.yaml` y las reglas de `.codex/rules/`. El bloque de
 `AGENTS.md` es opcional y tiene marcadores propios de Codex.
+
+Al terminar, el init te entrega la lista de **accesos pendientes** y deja `.agentic-flow.env`
+con las variables vacías.
+
+## 1b. Accesos
+
+1. Pega tus tokens en `.agentic-flow.env` (nunca en el chat) y autentica lo que use CLI o MCP
+   (`gh auth login`, `glab auth login`, `codex mcp add`).
+2. Cárgalo e inicia Codex desde esa terminal: `set -a; source .agentic-flow.env; set +a`.
+3. Ejecuta `$agentic-flow:init check`: prueba cada integración en solo lectura, completa los
+   estados del tracker y el mapeo de herramientas, y marca con ⏳ lo que falte.
 
 ## 2. Completar una historia
 

@@ -4,7 +4,7 @@ Flujo de desarrollo agéntico genérico para cualquier proyecto (refinar histori
 
 - **Repositorio (VCS):** GitLab, GitHub o Bitbucket (cloud o self-hosted: GitLab self-managed, GitHub Enterprise Server, Bitbucket Data Center).
 - **Tracker:** Jira (Cloud o Server/DC), Trello, GitHub Issues, Linear, otro o ninguno.
-- **Modos de acceso:** servidor MCP, CLI (`glab`, `gh`) o API con token (solo se guardan nombres de variables de entorno, nunca secretos).
+- **Modos de acceso:** servidor MCP o conector, CLI (`glab`, `gh`) o API con token. Se preparan **después** del `init` (solo se guardan nombres de variables de entorno, nunca secretos).
 - **Conocimiento vivo:** mantiene un documento base del proyecto (`PROJECT_KNOWLEDGE.md` o el que elijas) con registro selectivo.
 
 ## Estructura del repositorio
@@ -41,36 +41,16 @@ agentic-flow/
 
 ---
 
-## 1. Preparar accesos (antes de ejecutar `init`)
+## Orden de trabajo
 
-Elige el modo de acceso que quieras usar para repositorio (`vcs`) y tracker (`tracker`):
-
-| Modo | Qué preparar |
-|---|---|
-| **MCP** | **Antigravity:** agrega el servidor en `~/.gemini/config/mcp_config.json` o desde *Additional Options (...) > MCP Servers*. **Claude Code:** agrega con `claude mcp add …` o activa el conector en `claude.ai`. **Codex:** registra el servidor con `codex mcp add` o en `[mcp_servers.<nombre>]` de su `config.toml`. |
-| **CLI** | Ejecuta `glab auth login` o `gh auth login` (con `--hostname <host>` si es self-hosted). |
-| **API con token** | Exporta las variables de entorno antes de iniciar tu cliente. La configuración solo guarda el **nombre** de la variable, nunca el valor. |
-
-Variables de entorno sugeridas para el modo API (puedes elegir otros nombres durante el `init`):
-
-| Variable | Uso | Permisos mínimos |
-|---|---|---|
-| `GITLAB_TOKEN` | GitLab: ramas, MRs, pipelines | `api` (`read_api` si solo lees) |
-| `GITLAB_VULN_API_TOKEN` | GitLab Vulnerability Report (`remediate`) | `read_api` con acceso al grupo |
-| `GITHUB_TOKEN` | GitHub: PRs, checks, Dependabot, issues | Fine-grained: Contents RW, Pull requests RW, Checks/Actions R, Dependabot alerts R (Issues RW si es tracker) |
-| `BITBUCKET_TOKEN` (+ `BITBUCKET_USER` con `basic`) | Bitbucket: ramas, PRs, pipelines | Cloud: repos RW, PRs RW, pipelines R; DC: HTTP access token con escritura |
-| `JIRA_API_TOKEN` + `JIRA_EMAIL` | Jira Cloud (`basic`) | Permisos de tu usuario en el proyecto |
-| `JIRA_API_TOKEN` (PAT) | Jira Server/DC (`bearer`) | Permisos de tu usuario en el proyecto |
-| `TRELLO_API_KEY` + `TRELLO_TOKEN` | Trello (`key-token`) | Token con `read,write` sobre el tablero |
-| `E2E_BASE_URL` | URL base del ambiente para pruebas E2E | — |
-
-Dónde definirlas (nunca dentro de un repo git ni en el chat):
-- En `~/.bashrc` o `~/.zshrc` (`export GITHUB_TOKEN=…`).
-- O en un archivo `.env` **fuera de cualquier repo git** con permisos `600`, cargado antes de abrir Antigravity, Claude Code o Codex: `set -a; source /ruta/.env; set +a`.
+1. **Instalar** el plugin de tu cliente (secciones 1 a 4).
+2. **Ejecutar `init`** en la raíz del proyecto: responde qué herramientas usas; no necesitas tokens todavía.
+3. **Configurar accesos** con la lista que entrega el `init` (sección 5).
+4. **Ejecutar `init check`** para validar y completar lo pendiente.
 
 ---
 
-## 2. Instalación y configuración en Google Antigravity
+## 1. Instalación y configuración en Google Antigravity
 
 ### Instalación
 
@@ -103,12 +83,13 @@ Copia `antigravity/` en `.agents/plugins/agentic-flow/` dentro del repositorio o
    ```text
    /agentic-flow-init
    ```
-3. Responde el asistente interactivo. Generará:
+3. Responde el asistente interactivo (qué herramientas usas, repos, ramas…; no necesita accesos). Generará:
    - `.agents/agentic-flow.yaml` (configuración del proyecto).
    - `.agents/rules/` (`coding-rules.md`, `review-rules.md`, `story-template.md`, `testing.md`, `planning.md`).
    - `PROJECT_KNOWLEDGE.md` (o el archivo existente que adoptes).
+   - `.agentic-flow.env` (variables vacías para pegar tus credenciales; ignorado por git).
    - Opcionalmente, el bloque de mantenimiento de conocimiento en `AGENTS.md` o `GEMINI.md` (`/agentic-flow-knowledge agents-md`).
-4. Valida las conexiones en modo solo lectura:
+4. Cuando hayas preparado los accesos pendientes ([sección 5](#5-configurar-accesos-después-del-init)), valida las conexiones en modo solo lectura:
    ```text
    /agentic-flow-init check
    ```
@@ -123,7 +104,7 @@ Guía completa y solución de problemas: [`antigravity/README.md`](./antigravity
 
 ---
 
-## 3. Instalación y configuración en Claude Code
+## 2. Instalación y configuración en Claude Code
 
 ### Instalación
 
@@ -149,12 +130,13 @@ claude --plugin-dir /ruta/a/agentic-flow/claude-code
    ```text
    /agentic-flow:init
    ```
-3. Responde el asistente. Generará:
+3. Responde el asistente (qué herramientas usas, repos, ramas…; no necesita accesos). Generará:
    - `.claude/agentic-flow.yaml` (configuración del proyecto).
    - `.claude/rules/` (`coding-rules.md`, `review-rules.md`, `story-template.md`, `testing.md`, `planning.md`).
    - `PROJECT_KNOWLEDGE.md` (o el archivo existente que adoptes).
+   - `.agentic-flow.env` (variables vacías para pegar tus credenciales; ignorado por git).
    - Opcionalmente, el bloque de mantenimiento de conocimiento en `CLAUDE.md` (`/agentic-flow:knowledge claude-md`).
-4. Valida las conexiones en modo solo lectura:
+4. Cuando hayas preparado los accesos pendientes ([sección 5](#5-configurar-accesos-después-del-init)), valida las conexiones en modo solo lectura:
    ```text
    /agentic-flow:init check
    ```
@@ -178,7 +160,7 @@ Guía completa y solución de problemas: [`claude-code/README.md`](./claude-code
 
 ---
 
-## 4. Instalación y configuración en Codex
+## 3. Instalación y configuración en Codex
 
 ### Instalar el plugin
 
@@ -216,10 +198,11 @@ Desde la raíz del proyecto o workspace, escribe en el **chat de Codex**:
 
 ```text
 $agentic-flow:init
-$agentic-flow:init check
 ```
 
-El asistente genera `.codex/agentic-flow.yaml` y `.codex/rules/`, independientes de
+No necesitas accesos para ejecutarlo. Cuando hayas preparado los pendientes ([sección 5](#5-configurar-accesos-después-del-init)), valida con `$agentic-flow:init check`.
+
+El asistente genera `.codex/agentic-flow.yaml`, `.codex/rules/` y `.agentic-flow.env` (variables vacías), independientes de
 las configuraciones de Claude Code y Antigravity. Cada skill lee sus reglas
 explícitamente. También crea o adopta el conocimiento del proyecto y puede agregar
 su bloque a `AGENTS.md` con `$agentic-flow:knowledge agents-md`.
@@ -249,7 +232,7 @@ Guía completa, configuración nativa opcional y solución de problemas:
 
 ---
 
-## 4b. Instalación y configuración en aXet.code
+## 4. Instalación y configuración en aXet.code
 
 aXet.code no tiene plugins ni marketplace local: `install.py` copia las skills y los agentes a `.axet-code/` (o a la carpeta global) y deja `core/`, `scripts/` y `templates/` en `.axet-code/agentic-flow/`, con las rutas ya resueltas.
 
@@ -258,13 +241,52 @@ python3 /ruta/a/agentic-flow/axet-code/install.py --project /ruta/al/proyecto --
 python3 /ruta/a/agentic-flow/axet-code/install.py --project /ruta/al/proyecto   # o --global
 ```
 
-Abre una sesión nueva y ejecuta `%agentic-flow-init` en la raíz del proyecto. Los accesos por conector se habilitan en aXet Agentic; CLI y API funcionan igual que en los demás clientes.
+Abre una sesión nueva y ejecuta `%agentic-flow-init` en la raíz del proyecto; no necesitas accesos para ello. Cuando hayas preparado los pendientes ([sección 5](#5-configurar-accesos-después-del-init)), valida con `%agentic-flow-init check`. Los conectores se habilitan en aXet Agentic; CLI y API funcionan igual que en los demás clientes.
 
 Guía completa y solución de problemas: [`axet-code/README.md`](./axet-code/README.md) y [`axet-code/docs/getting-started.md`](./axet-code/docs/getting-started.md).
 
 ---
 
-## 5. Comandos y flujo de trabajo
+## 5. Configurar accesos (después del `init`)
+
+El `init` **no necesita accesos previos**. Primero instalas el plugin y ejecutas el `init`: detecta tu proyecto, te pregunta qué herramientas usas (GitLab o GitHub, Jira o Trello, etc.) y cómo accederás a ellas, y deja `agentic-flow.yaml` listo. Al terminar te entrega la lista de accesos pendientes y, en la raíz del proyecto, un `.agentic-flow.env` con las variables **vacías** (permisos `600`; antes lo agrega al `.gitignore` y comprueba que git lo ignora). Solo tienes que:
+
+1. **Pegar los valores** en `.agentic-flow.env` (nunca en el chat ni en la configuración). Contiene solo las variables de tu configuración.
+2. **Cargarlo e iniciar tu cliente desde esa terminal** (las variables se leen al iniciar; una app abierta desde el menú no las hereda):
+   ```bash
+   cd /ruta/al/proyecto
+   set -a; source .agentic-flow.env; set +a
+   claude   # o codex, axet-code; en Antigravity, ábrelo desde esta terminal
+   ```
+3. **Autenticar lo que no usa variables:** CLI con `glab auth login` / `gh auth login` (con `--hostname <host>` si es self-hosted) y, si elegiste MCP o conector, habilitarlo.
+4. **Ejecutar `init check`.** Valida cada conexión en solo lectura, completa lo que dependía del acceso (estados del tracker, mapeo de herramientas) y marca con ⏳ lo que siga pendiente.
+
+Si prefieres no crear el archivo, el `init` te entrega la misma lista como checklist y puedes definir las variables en `~/.bashrc` o `~/.zshrc`.
+
+| Modo | Qué preparar |
+|---|---|
+| **MCP / conector** | **Antigravity:** agrega el servidor en `~/.gemini/config/mcp_config.json` o desde *Additional Options (...) > MCP Servers*. **Claude Code:** agrega con `claude mcp add …` o activa el conector en `claude.ai`. **Codex:** registra el servidor con `codex mcp add` o en `[mcp_servers.<nombre>]` de su `config.toml`. **aXet.code:** el conector se habilita en aXet Agentic y se asigna al agente (`connectors:`). |
+| **CLI** | Ejecuta `glab auth login` o `gh auth login` (con `--hostname <host>` si es self-hosted). |
+| **API con token** | Pega el valor en `.agentic-flow.env`. La configuración solo guarda el **nombre** de la variable, nunca el valor. |
+
+Variables que el `init` puede pedirte (propone estos nombres; puedes elegir otros):
+
+| Variable | Uso | Permisos mínimos |
+|---|---|---|
+| `GITLAB_TOKEN` | GitLab: ramas, MRs, pipelines | `api` (`read_api` si solo lees) |
+| `GITLAB_VULN_API_TOKEN` | GitLab Vulnerability Report (`remediate`) | `read_api` con acceso al grupo |
+| `GITHUB_TOKEN` | GitHub: PRs, checks, Dependabot, issues | Fine-grained: Contents RW, Pull requests RW, Checks/Actions R, Dependabot alerts R (Issues RW si es tracker) |
+| `BITBUCKET_TOKEN` (+ `BITBUCKET_USER` con `basic`) | Bitbucket: ramas, PRs, pipelines | Cloud: repos RW, PRs RW, pipelines R; DC: HTTP access token con escritura |
+| `JIRA_API_TOKEN` + `JIRA_EMAIL` | Jira Cloud (`basic`) | Permisos de tu usuario en el proyecto |
+| `JIRA_API_TOKEN` (PAT) | Jira Server/DC (`bearer`) | Permisos de tu usuario en el proyecto |
+| `TRELLO_API_KEY` + `TRELLO_TOKEN` | Trello (`key-token`) | Token con `read,write` sobre el tablero |
+| `E2E_BASE_URL` | URL base del ambiente para pruebas E2E | — |
+
+Protección extra: en aXet.code el `init` añade `.agentic-flow.env` a `.axetcode-denylist`; en Claude Code puedes bloquear su lectura con `permissions.deny: ["Read(./.agentic-flow.env)"]` en `.claude/settings.json`. Referencia completa: `core/shared/credentials.md` (`skills/shared/credentials.md` en Claude Code).
+
+---
+
+## 6. Comandos y flujo de trabajo
 
 Flujo de una historia: **refiner → planner → implementor → reviewer → tester** (los artefactos se guardan en `<artifacts_dir>/stories/<KEY>/`). `remediate` y `backport` son independientes. Ningún rol hace merge de un PR/MR.
 
@@ -285,7 +307,7 @@ También puedes iniciar desde ejemplos prearmados en `antigravity/examples/`, `c
 
 ---
 
-## 6. Validar y probar los plugins (desarrollo)
+## 7. Validar y probar los plugins (desarrollo)
 
 **Antigravity:**
 

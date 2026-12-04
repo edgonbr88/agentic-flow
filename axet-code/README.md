@@ -59,21 +59,9 @@ con el mismo contenido no cambia nada.
 
 Abre una sesión nueva: aXet.code descubre skills y agentes al arrancar.
 
-## Preparar accesos
-
-| Modo | Preparación |
-|---|---|
-| Conector | Los conectores de aXet Agentic se habilitan en el backend, no en archivos. El agente los ve con `search_mcp_tools` y los usa con `call_mcp_tool`. Si un agente no los ve, pide al administrador que se los asigne (`connectors:` en su definición). |
-| CLI | Autentica `gh` o `glab`. Para self-hosted usa el host correspondiente. |
-| API | Exporta las variables antes de iniciar aXet.code (o en `.axetcodeenv`, fuera de git); el YAML guarda únicamente sus nombres. |
-
-Variables habituales: `GITHUB_TOKEN`, `GITLAB_TOKEN`, `GITLAB_VULN_API_TOKEN`,
-`BITBUCKET_TOKEN`, `BITBUCKET_USER`, `JIRA_API_TOKEN`, `JIRA_EMAIL`, `TRELLO_API_KEY`,
-`TRELLO_TOKEN` y `E2E_BASE_URL`, según las integraciones elegidas. No pegues secretos en
-el chat ni los guardes en la configuración del flujo. Para permisos y métodos de
-autenticación consulta el adaptador del proveedor en `core/vcs/` o `core/tracker/`.
-
 ## Configuración del proyecto
+
+Los accesos (tokens, CLI, conectores) **no hacen falta para ejecutar el init**: se preparan después, con la lista que el init te entrega (ver [Configurar accesos](#configurar-accesos-después-del-init)).
 
 Abre aXet.code en la raíz del proyecto o del workspace multi-repo y escribe:
 
@@ -81,8 +69,9 @@ Abre aXet.code en la raíz del proyecto o del workspace multi-repo y escribe:
 %agentic-flow-init
 ```
 
-El asistente detecta repos, ramas, stack y accesos, y pregunta con `ask_user` las
-decisiones que faltan. Tras revisar el resultado, genera:
+El asistente detecta repos, ramas y stack, y pregunta con `ask_user` qué herramientas usarás
+(GitLab o GitHub, Jira o Trello, etc.) y cómo accederás a ellas. Si algo de acceso aún no está
+preparado no es un problema: queda como pendiente. Tras revisar el resultado, genera:
 
 - `.axet-code/agentic-flow.yaml`: proveedores, repos, comandos, ramas, tracker, pruebas,
   seguridad y conocimiento.
@@ -90,6 +79,7 @@ decisiones que faltan. Tras revisar el resultado, genera:
   Cada skill lee explícitamente las que necesita.
 - `PROJECT_KNOWLEDGE.md`, o el documento existente que elijas adoptar.
 - `.agentic/`, o el `artifacts_dir` configurado, para artefactos del flujo.
+- `.agentic-flow.env`: variables vacías para que pegues tus credenciales (ignorado por git y añadido a `.axetcode-denylist` para que el agente no pueda leerlo).
 - Opcionalmente un bloque en `AGENTS.md`, delimitado por
   `agentic-flow:axet-code:knowledge:start` y `agentic-flow:axet-code:knowledge:end`.
 
@@ -97,7 +87,36 @@ decisiones que faltan. Tras revisar el resultado, genera:
 `agents/`, `agentic-flow/`, `agentic-flow.yaml` y `rules/`, e ignora el resto en
 `.gitignore`.
 
-Valida los accesos sin escribir en servicios externos:
+## Configurar accesos (después del init)
+
+El init **no necesita accesos previos**. Termina con la configuración lista, te dice qué accesos faltan según las herramientas que elegiste (GitLab o GitHub, Jira o Trello, etc.) y deja en la raíz del proyecto un `.agentic-flow.env` con las variables **vacías** (permisos `600`; antes lo agrega al `.gitignore` y comprueba que git lo ignora). Solo tienes que:
+
+1. **Pegar los valores** en `.agentic-flow.env` (nunca en el chat). Contiene únicamente las variables de tu configuración.
+2. **Cargarlo e iniciar aXet.code desde esa terminal:**
+
+   ```bash
+   cd /ruta/al/proyecto
+   set -a; source .agentic-flow.env; set +a
+   axet-code
+   ```
+
+   Las variables se leen al iniciar: si las pegas con aXet.code abierto, ciérralo y ábrelo así. Una app de escritorio abierta desde el menú no hereda las variables de tu terminal.
+3. **Autenticar lo que no usa variables:** `glab auth login` / `gh auth login` para CLI (con `--hostname` en self-hosted), y habilita en aXet Agentic el conector que elegiste y asígnalo al agente (`connectors:`).
+4. **Ejecutar `%agentic-flow-init check`.** Valida cada conexión en solo lectura, completa lo que dependía del acceso (estados del tracker, mapeo de herramientas) y marca con ⏳ lo que siga pendiente.
+
+Si prefieres no usar el archivo, el init te entrega la misma lista como checklist en el chat y puedes definir las variables en `~/.zshrc` o `~/.bashrc`. La referencia completa está en [core/shared/credentials.md](./core/shared/credentials.md).
+
+| Modo | Preparación |
+|---|---|
+| Conector | Los conectores de aXet Agentic se habilitan en el backend, no en archivos. El agente los ve con `search_mcp_tools` y los usa con `call_mcp_tool`. Si un agente no los ve, pide al administrador que se los asigne (`connectors:` en su definición). |
+| CLI | Autentica `gh` o `glab`. Para self-hosted usa el host correspondiente. |
+| API | Pega los valores en `.agentic-flow.env` y cárgalo antes de iniciar aXet.code; el YAML guarda únicamente sus nombres. |
+
+Variables habituales: `GITHUB_TOKEN`, `GITLAB_TOKEN`, `GITLAB_VULN_API_TOKEN`,
+`BITBUCKET_TOKEN`, `BITBUCKET_USER`, `JIRA_API_TOKEN`, `JIRA_EMAIL`, `TRELLO_API_KEY`,
+`TRELLO_TOKEN` y `E2E_BASE_URL`, según las integraciones elegidas.
+
+No pegues secretos en el chat ni los guardes en la configuración del flujo. Para permisos y métodos de autenticación consulta el adaptador del proveedor en `core/vcs/` o `core/tracker/`.
 
 ```text
 %agentic-flow-init check
@@ -180,6 +199,7 @@ ni `%agentic-flow-init check` contra tus integraciones reales.
 | Una skill dice que el paquete no está instalado | Falta `agentic-flow/` o no se ejecutó `install.py`; reinstálalo y comprueba que se ejecuta desde la raíz del proyecto. |
 | No encuentra la configuración | Ejecuta `%agentic-flow-init` desde la raíz; el flujo busca exclusivamente `.axet-code/agentic-flow.yaml`. |
 | No aplica las reglas | Revisa `knowledge.rules_dir` y que exista el archivo; `.axet-code/rules/` se lee desde las skills. |
+| El init dice ⏳ pendiente aunque ya pegué el valor | aXet.code lee las variables al iniciar. Ciérralo y ábrelo desde la terminal donde ejecutaste `set -a; source .agentic-flow.env; set +a`, y repite `%agentic-flow-init check`. |
 | Conector configurado pero no disponible | Comprueba con `search_mcp_tools` que el agente lo ve y que está asignado al agente; el init puede usar CLI/API si están configurados. |
 | API devuelve 401/403 | Revisa la variable, host y permisos del token sin imprimir su valor. |
 | Un agente necesita una decisión | La sesión principal debe presentar `NEEDS_INPUT` con `ask_user` y continuar con la respuesta literal. |

@@ -98,20 +98,7 @@ siguen aplicándose.
 
 ## Configuración del proyecto
 
-Prepara primero el modo de acceso que vayas a utilizar:
-
-| Modo | Preparación |
-|---|---|
-| MCP | Registra el servidor con `codex mcp add` o configura `[mcp_servers.<nombre>]` en la configuración nativa de Codex. Para OAuth, usa `codex mcp login <nombre>`. El init usa las herramientas realmente disponibles en la sesión. |
-| CLI | Autentica `gh` o `glab`. Para self-hosted usa el host correspondiente. |
-| API | Exporta las variables antes de iniciar Codex; el YAML guarda únicamente sus nombres. |
-
-Variables habituales: `GITHUB_TOKEN`, `GITLAB_TOKEN`, `GITLAB_VULN_API_TOKEN`,
-`BITBUCKET_TOKEN`, `BITBUCKET_USER`, `JIRA_API_TOKEN`, `JIRA_EMAIL`,
-`TRELLO_API_KEY`, `TRELLO_TOKEN` y `E2E_BASE_URL`, según las integraciones elegidas.
-Usa el entorno de la sesión o un archivo fuera de git. No pegues secretos en el
-chat ni los guardes en la configuración del flujo. Para permisos y métodos de
-autenticación consulta el adaptador del proveedor en `core/vcs/` o `core/tracker/`.
+Los accesos (tokens, CLI, MCP) **no hacen falta para ejecutar el init**: se preparan después, con la lista que el init te entrega (ver [Configurar accesos](#configurar-accesos-después-del-init)).
 
 Abre Codex en la raíz del proyecto o del workspace multi-repo y escribe:
 
@@ -119,8 +106,9 @@ Abre Codex en la raíz del proyecto o del workspace multi-repo y escribe:
 $agentic-flow:init
 ```
 
-El asistente detecta repos, ramas, stack y accesos, y pregunta por las decisiones
-que faltan. Tras revisar el resultado, genera:
+El asistente detecta repos, ramas y stack, y pregunta qué herramientas usarás (GitLab o
+GitHub, Jira o Trello, etc.) y cómo accederás a ellas. Si algo de acceso aún no está
+preparado no es un problema: queda como pendiente. Tras revisar el resultado, genera:
 
 - `.codex/agentic-flow.yaml`: proveedores, repos, comandos, ramas, tracker,
   pruebas, seguridad y conocimiento.
@@ -128,6 +116,7 @@ que faltan. Tras revisar el resultado, genera:
   Cada skill lee explícitamente las reglas que necesita.
 - `PROJECT_KNOWLEDGE.md`, o el documento existente que elijas adoptar.
 - `.agentic/`, o el `artifacts_dir` configurado, para artefactos del flujo.
+- `.agentic-flow.env`: variables vacías para que pegues tus credenciales (ignorado por git).
 - Opcionalmente un bloque en `AGENTS.md`, delimitado por
   `agentic-flow:codex:knowledge:start` y `agentic-flow:codex:knowledge:end`.
 
@@ -136,7 +125,36 @@ configuración o conocimiento. No importa automáticamente los YAML de otros
 clientes ni modifica tus conexiones MCP. `PROJECT_KNOWLEDGE.md` y `.agentic/`
 pueden compartirse entre clientes; configura otras rutas si quieres separarlos.
 
-Valida los accesos sin escribir en servicios externos:
+## Configurar accesos (después del init)
+
+El init **no necesita accesos previos**. Termina con la configuración lista, te dice qué accesos faltan según las herramientas que elegiste (GitLab o GitHub, Jira o Trello, etc.) y deja en la raíz del proyecto un `.agentic-flow.env` con las variables **vacías** (permisos `600`; antes lo agrega al `.gitignore` y comprueba que git lo ignora). Solo tienes que:
+
+1. **Pegar los valores** en `.agentic-flow.env` (nunca en el chat). Contiene únicamente las variables de tu configuración.
+2. **Cargarlo e iniciar Codex desde esa terminal:**
+
+   ```bash
+   cd /ruta/al/proyecto
+   set -a; source .agentic-flow.env; set +a
+   codex
+   ```
+
+   Las variables se leen al iniciar: si las pegas con Codex abierto, ciérralo y ábrelo así. Una app de escritorio abierta desde el menú no hereda las variables de tu terminal.
+3. **Autenticar lo que no usa variables:** `glab auth login` / `gh auth login` para CLI (con `--hostname` en self-hosted), y registra el servidor MCP si lo elegiste (`codex mcp add …`; OAuth: `codex mcp login <nombre>`).
+4. **Ejecutar `$agentic-flow:init check`.** Valida cada conexión en solo lectura, completa lo que dependía del acceso (estados del tracker, mapeo de herramientas) y marca con ⏳ lo que siga pendiente.
+
+Si prefieres no usar el archivo, el init te entrega la misma lista como checklist en el chat y puedes definir las variables en `~/.zshrc` o `~/.bashrc`. La referencia completa está en [core/shared/credentials.md](./core/shared/credentials.md).
+
+| Modo | Preparación |
+|---|---|
+| MCP | Registra el servidor con `codex mcp add` o configura `[mcp_servers.<nombre>]` en la configuración nativa de Codex. Para OAuth, usa `codex mcp login <nombre>`. El init usa las herramientas realmente disponibles en la sesión. |
+| CLI | Autentica `gh` o `glab`. Para self-hosted usa el host correspondiente. |
+| API | Pega los valores en `.agentic-flow.env` y cárgalo antes de iniciar Codex; el YAML guarda únicamente sus nombres. |
+
+Variables habituales: `GITHUB_TOKEN`, `GITLAB_TOKEN`, `GITLAB_VULN_API_TOKEN`,
+`BITBUCKET_TOKEN`, `BITBUCKET_USER`, `JIRA_API_TOKEN`, `JIRA_EMAIL`,
+`TRELLO_API_KEY`, `TRELLO_TOKEN` y `E2E_BASE_URL`, según las integraciones elegidas.
+
+No pegues secretos en el chat ni los guardes en la configuración del flujo. Para permisos y métodos de autenticación consulta el adaptador del proveedor en `core/vcs/` o `core/tracker/`.
 
 ```text
 $agentic-flow:init check
@@ -238,6 +256,7 @@ contra tus integraciones reales.
 | Los agentes no aparecen | Ejecuta el instalador en el ámbito elegido y abre otra sesión. El plugin por sí solo no registra los agentes TOML. |
 | No encuentra la configuración | Ejecuta `$agentic-flow:init` desde la raíz; el flujo busca exclusivamente `.codex/agentic-flow.yaml`. |
 | No aplica las reglas | Revisa `knowledge.rules_dir` y que exista el archivo correspondiente; `.codex/rules/` se lee desde las skills. |
+| El init dice ⏳ pendiente aunque ya pegué el valor | Codex lee las variables al iniciar. Ciérralo y ábrelo desde la terminal donde ejecutaste `set -a; source .agentic-flow.env; set +a`, y repite `$agentic-flow:init check`. |
 | MCP configurado pero no disponible | Revisa el servidor habilitado, su autenticación y las herramientas de la sesión; el init puede usar CLI/API si están configurados. |
 | API devuelve 401/403 | Revisa la variable, host y permisos del token sin imprimir su valor. |
 | Un agente necesita una decisión | La sesión principal debe presentar `NEEDS_INPUT` al usuario y continuar con su respuesta literal. |

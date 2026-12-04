@@ -1,13 +1,13 @@
 ---
 name: init
 description: >
-  Configura agentic-flow en un proyecto de forma guiada: detecta repositorio, ramas,
-  comandos, MCPs/conectores, CLIs y variables disponibles; pregunta proveedor de repo
-  (GitLab, GitHub, Bitbucket), tracker (Jira, Trello, GitHub Issues, Linear u otro), modo de
-  acceso (MCP/conector, CLI o API con token), framework de pruebas y fuentes de
-  vulnerabilidades; genera el archivo de conocimiento; escribe .claude/agentic-flow.yaml y
-  .claude/rules/ y valida cada conexión. Úsala con /agentic-flow:init, /agentic-flow:init
-  check o /agentic-flow:init edit <sección>.
+  Configura agentic-flow en un proyecto sin exigir accesos previos: detecta repositorio, ramas,
+  comandos y stack; pregunta qué herramientas usas (GitLab, GitHub, Bitbucket; Jira, Trello,
+  GitHub Issues, Linear u otra), el modo de acceso de cada una (MCP/conector, CLI o API con
+  token), framework de pruebas y fuentes de vulnerabilidades; genera el archivo de conocimiento;
+  escribe .claude/agentic-flow.yaml y .claude/rules/, deja .agentic-flow.env con variables vacías
+  para pegar credenciales y entrega la lista de accesos pendientes. Úsala con /agentic-flow:init,
+  /agentic-flow:init check (valida y completa pendientes) o /agentic-flow:init edit <sección>.
 argument-hint: "[check|edit <sección>]"
 ---
 
@@ -17,9 +17,8 @@ Raíz del plugin: `${CLAUDE_PLUGIN_ROOT}`. En los comandos de los archivos de `r
 
 ## Cuándo usar
 
-- Primera vez en un proyecto: `/agentic-flow:init` desde la raíz del proyecto (el repo, o
-  la carpeta que contiene los repos en un workspace multi-repo).
-- Validar conexiones (tokens vencidos, MCP caído): `/agentic-flow:init check`.
+- Primera vez en un proyecto, **justo después de instalar el paquete**: `/agentic-flow:init` desde la raíz del proyecto (el repo, o la carpeta que contiene los repos en un workspace multi-repo). No necesitas tokens, CLIs ni conectores listos: el init pregunta qué herramientas usarás, deja la configuración completa y te entrega la lista de accesos pendientes.
+- Después de preparar esos accesos: `/agentic-flow:init check` valida cada conexión y completa lo que quedó pendiente (estados del tracker, mapeo de herramientas).
 - Cambiar una parte: `/agentic-flow:init edit <vcs|repos|branches|tracker|testing|security|knowledge|review>`.
 
 ## Procedimiento
@@ -28,7 +27,7 @@ Lee `${CLAUDE_PLUGIN_ROOT}/skills/shared/config.md` (esquema) antes de empezar.
 
 **Modo según `$ARGUMENTS`:**
 
-- `check` → solo la sección `## Validación` sobre la config existente.
+- `check` → solo la sección `## Validación` sobre la config existente; incluye completar los pendientes que dependían de un acceso.
 - `edit <sección>` → repite solo los pasos de esa sección, muestra el diff de la config y
   escribe tras confirmación.
 - vacío y existe `.claude/agentic-flow.yaml` → pregunta con `AskUserQuestion`: editar una
@@ -44,23 +43,22 @@ un token.
 
 Antes de preguntar, detecta todo lo posible siguiendo
 `${CLAUDE_PLUGIN_ROOT}/skills/init/references/detection.md` y muestra un resumen corto de
-lo encontrado.
+lo encontrado. Los accesos presentes son solo informativos: que no haya CLI autenticada, variables ni conectores **no es un error ni detiene el init**; solo cambia qué propones como recomendado. Si algo solo puede resolverse con acceso (estados reales del tracker, herramientas de un conector, una validación), pregunta si el usuario lo sabe o déjalo `null`/`{}` como **pendiente** y complétalo en `/agentic-flow:init check`.
 
 ### 1. Repositorio (`vcs`)
 
-1. Proveedor: GitLab / GitHub / Bitbucket / otro (propón el detectado en el remote).
+1. Herramienta: GitLab / GitHub / Bitbucket / otro (propón el detectado en el remote).
 2. Cloud o self-hosted (propón según el host del remote) y `host`.
-3. Modo de acceso. Ofrece solo los disponibles y explica cada uno en una línea:
+3. Modo de acceso. Ofrece los tres aunque todavía no estén preparados (lo que falte queda como pendiente en el paso 9) y propón uno según lo detectado: CLI si `glab`/`gh` está instalado, mcp / conector si ya hay uno disponible, API con token en otro caso. Explica cada uno en una línea:
    - **MCP / conector**: lista los servidores MCP conectados cuyo nombre o herramientas
      correspondan al proveedor (búsqueda de herramientas `+<servidor>`; los conectores de
      claude.ai aparecen igual que un MCP). Si el servidor tiene preset en
      `${CLAUDE_PLUGIN_ROOT}/skills/vcs/references/<proveedor>.md`, úsalo. Si no, lista sus
      herramientas, **propón el mapeo operación → herramienta** para las operaciones de la
      skill `vcs` y guárdalo en `vcs.mcp_tools` tras confirmación; las operaciones sin
-     equivalente quedan para cli/api.
-   - **CLI**: `glab`/`gh` instalados y autenticados.
-   - **API con token**: pide el **nombre** de la variable de entorno (propón
-     `GITLAB_TOKEN`, `GITHUB_TOKEN`, `BITBUCKET_TOKEN`) y el tipo de auth.
+     equivalente quedan para cli/api. Si aún no hay uno disponible, anota el nombre que indique el usuario (o `null`) y deja `mcp_tools: {}`: el mapeo se completa en `/agentic-flow:init check`.
+   - **CLI**: `glab`/`gh`. Si no están instalados o autenticados, queda pendiente `glab auth login` / `gh auth login` (con `--hostname <host>` en self-hosted).
+   - **API con token**: pide solo el **nombre** de la variable de entorno (propón `GITLAB_TOKEN`, `GITHUB_TOKEN`, `BITBUCKET_TOKEN`) y el tipo de auth. El valor lo pegará el usuario después en `.agentic-flow.env` (paso 9).
 
 ### 2. Repos y comandos (`vcs.repos`)
 
@@ -77,17 +75,11 @@ Propón `integration` y `production` según las ramas remotas detectadas
 
 ### 4. Tracker (`tracker`)
 
-1. Proveedor: Jira / Trello / GitHub Issues / Linear / otro / ninguno.
-2. Cloud o self-hosted, `host`, modo de acceso (igual que en el paso 1; para Jira API:
-   Cloud = `basic` con `JIRA_EMAIL` + `JIRA_API_TOKEN`, Server/DC = `bearer` con PAT;
-   Trello = `key-token` con `TRELLO_API_KEY` + `TRELLO_TOKEN`).
-3. `project`: project key, ID del tablero (Trello: pide la URL del tablero y extrae el ID
-   con `trello.py`), `owner/repo` o equipo.
-4. **Estados:** lee las columnas o estados reales (Trello `lists`, Jira `statuses` o el
-   equivalente MCP) y pide mapear cada estado lógico (`to_refine`, `ready`, `in_progress`,
-   `in_review`, `done`), permitiendo "no aplica".
-5. `id_prefix` solo si el tracker no tiene claves nativas (propón uno a partir de títulos
-   existentes con patrón `XX-NN`).
+1. Herramienta: Jira / Trello / GitHub Issues / Linear / otro / ninguno.
+2. Cloud o self-hosted, `host`, modo de acceso (igual que en el paso 1; para Jira API: Cloud = `basic` con `JIRA_EMAIL` + `JIRA_API_TOKEN`, Server/DC = `bearer` con PAT; Trello = `key-token` con `TRELLO_API_KEY` + `TRELLO_TOKEN`).
+3. `project`: project key, ID del tablero (Trello: pide la URL del tablero y toma el ID del tramo `/b/<id>/`; no requiere acceso), `owner/repo` o equipo.
+4. **Estados:** si el acceso ya funciona, lee los reales (Trello `lists`, Jira `statuses` o el equivalente) y pide mapear cada estado lógico (`to_refine`, `ready`, `in_progress`, `in_review`, `done`), permitiendo "no aplica". Si no funciona todavía, pregunta si el usuario conoce los nombres de sus columnas o estados y mapea con ellos; si no los sabe, deja las claves en `null` como **pendiente**: `/agentic-flow:init check` las lee y completa cuando haya acceso.
+5. `id_prefix` solo si el tracker no tiene claves nativas (propón uno a partir de títulos existentes con patrón `XX-NN`; si no hay acceso para verlos, pregúntalo).
 
 ### 5. Pruebas (`testing`)
 
@@ -122,33 +114,34 @@ token, `registry_notes` (pregunta si usan Artifactory/Nexus u otro registro priv
 
 ### 9. Escritura
 
-1. Construye la config a partir de `${CLAUDE_PLUGIN_ROOT}/templates/agentic-flow.yaml`
-   con las respuestas; muestra el resultado y confirma.
-2. Escribe `.claude/agentic-flow.yaml`.
-3. Copia a `knowledge.rules_dir` las plantillas de `${CLAUDE_PLUGIN_ROOT}/templates/rules/`
-   que no existan (`coding-rules.md`, `review-rules.md`, `story-template.md`, `testing.md`,
-   `planning.md`). Nunca sobrescribas reglas existentes.
+1. Construye la config a partir de `${CLAUDE_PLUGIN_ROOT}/templates/agentic-flow.yaml` con las respuestas; muestra el resultado y confirma.
+2. Escribe `.claude/agentic-flow.yaml`. Los valores que dependen de un acceso aún no disponible quedan `null`/`{}` (pendientes); todos los nombres de variables de entorno quedan escritos.
+3. Copia a `knowledge.rules_dir` (por defecto `.claude/rules`) las plantillas de `${CLAUDE_PLUGIN_ROOT}/templates/rules/` que no existan (`coding-rules.md`, `review-rules.md`, `story-template.md`, `testing.md`, `planning.md`). Nunca sobrescribas reglas existentes.
 4. Crea `artifacts_dir` si no existe.
-5. Lista las variables de entorno que el usuario debe definir (nombre, para qué, scopes
-   mínimos y dónde: `~/.bashrc`/`~/.zshrc` o un `.env` fuera de git cargado con
-   `set -a; source <archivo>; set +a`).
-6. Ejecuta la `## Validación`.
+5. **Archivo de credenciales.** Sigue la sección "Archivo de credenciales" de [credentials.md](../shared/credentials.md) (`${CLAUDE_PLUGIN_ROOT}/skills/shared/credentials.md`): asegura que git ignora `.agentic-flow.env` y crea `<raíz>/.agentic-flow.env` con una variable **vacía** por cada nombre de entorno de la config, con permisos `600`. Si no puedes garantizar que git lo ignora, o el archivo ya existe, no lo crees ni lo leas: entrega solo la checklist. Sugiere al usuario bloquear su lectura con `permissions.deny: ["Read(./.agentic-flow.env)"]` en `.claude/settings.json` (no lo modifiques tú).
+6. **Entrega la checklist de accesos pendientes** con el formato de `credentials.md`: por integración, qué falta (variables, `gh auth login`/`glab auth login`, conector) con sus permisos mínimos, y los tres pasos: pegar los valores en `.agentic-flow.env`, cargarlo (`set -a; source .agentic-flow.env; set +a`) e iniciar Claude Code desde esa terminal, y ejecutar `/agentic-flow:init check`.
+7. Ejecuta el modo "cierre" de la `## Validación`: estado de cada integración, sin llamadas a servicios cuyas credenciales falten.
 
 ## Validación
 
-Para cada integración configurada, ejecuta una llamada **de solo lectura** según
-`${CLAUDE_PLUGIN_ROOT}/skills/init/references/validation.md` y reporta:
+Siempre de solo lectura y sin imprimir valores. Se ejecuta en dos momentos: al **cerrar el init** (solo estado) y con `/agentic-flow:init check` (estado, pruebas reales y pendientes de config).
+
+Para cada integración configurada:
+
+1. Comprueba lo que necesita: variables con `test -n "$NOMBRE" && echo definida || echo falta`, CLI con `glab auth status` / `gh auth status`, conector con las herramientas disponibles en la sesión.
+2. Si falta algo, la integración queda **⏳ pendiente** (no es un error): indica qué definir y no hagas la llamada.
+3. Si todo está presente, ejecuta la llamada de solo lectura de `${CLAUDE_PLUGIN_ROOT}/skills/init/references/validation.md`. Un fallo real (401 token inválido, 403 scopes, 404 host o proyecto incorrecto, conector sin la herramienta) es **✗** con su causa y el siguiente paso.
+4. Solo en `check`, con una integración en ✓, completa sus pendientes de config: estados `null` de `tracker.states` y `mcp_tools` vacío sin preset. Léelos con el acceso ya operativo, propón el mapeo, muestra el diff y escribe tras confirmación.
 
 ```
-vcs (gitlab · mcp tars-gitlab) ............ ✓
-tracker (jira · api cloud) ................ ✗ JIRA_API_TOKEN no definida → defínela y ejecuta /agentic-flow:init check
+vcs (gitlab · api) ........................ ✓
+tracker (jira · api cloud) ................ ⏳ pendiente: JIRA_EMAIL, JIRA_API_TOKEN → pégalas en .agentic-flow.env, cárgalo, reinicia Claude Code y ejecuta /agentic-flow:init check
 testing (playwright · suite fe/e2e) ....... ✓
-security (gitlab-vuln-report) ............. ✓
+security (gitlab-vuln-report) ............. ⏳ pendiente: GITLAB_VULN_API_TOKEN
 knowledge (PROJECT_KNOWLEDGE.md) .......... ✓
 ```
 
-Cada ✗ trae la causa (variable faltante, 401/403 = token o scopes, servidor MCP no
-conectado, herramienta sin mapeo) y el siguiente paso concreto.
+Si el usuario dice que ya pegó los valores pero la variable sigue sin definirse, es casi siempre porque Claude Code se inició antes de cargarlos: pídele reiniciarlo desde la terminal donde hizo `source`.
 
 ## Reglas
 
@@ -159,4 +152,5 @@ conectado, herramienta sin mapeo) y el siguiente paso concreto.
   `git branch -r`).
 - No modifiques la configuración de MCP del usuario: si falta un servidor, explica cómo
   agregarlo (`claude mcp add …` o conectores de claude.ai) y continúa con otro modo.
+- Nunca leas, imprimas ni edites `.agentic-flow.env` después de crearlo, y créalo solo con variables vacías, permisos `600` y git ignorándolo.
 - Respeta las respuestas del usuario aunque difieran de lo detectado.

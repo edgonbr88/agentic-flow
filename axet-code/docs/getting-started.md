@@ -2,19 +2,31 @@
 
 ## 1. Preparar el proyecto
 
-Instala el paquete y, si quieres delegar en los roles, sus agentes según
-[README.md](../README.md). Abre una sesión nueva de aXet.code en la raíz del proyecto
-o workspace y selecciona las skills escribiendo `%agentic-flow-`.
+Instala el paquete con `install.py` según [README.md](../README.md). No necesitas tokens ni
+accesos todavía. Abre una sesión nueva de aXet.code en la raíz del proyecto o workspace y
+selecciona las skills escribiendo `%agentic-flow-`.
 
 ```text
 %agentic-flow-init
-%agentic-flow-init check
 ```
 
-Durante el init confirma proveedores, comandos de cada repo, ramas y estados del
-tracker. Adopta un documento de conocimiento o genera uno mediante la entrevista.
+Durante el init indica qué herramientas usas (GitLab o GitHub, Jira o Trello, etc.),
+cómo accederás a ellas, los comandos de cada repo y las ramas. Los estados del tracker
+se leen cuando haya acceso; si aún no lo hay, quedan pendientes. Adopta un documento de conocimiento o genera uno mediante la entrevista.
 Revisa `.axet-code/agentic-flow.yaml` y las reglas de `.axet-code/rules/`. El bloque de
 `AGENTS.md` es opcional y tiene marcadores propios de aXet.code.
+
+Al terminar, el init te entrega la lista de **accesos pendientes** y deja `.agentic-flow.env`
+con las variables vacías (ignorado por git y añadido a `.axetcode-denylist`).
+
+## 1b. Accesos
+
+1. Pega tus tokens en `.agentic-flow.env` (nunca en el chat), autentica lo que use CLI
+   (`gh auth login`, `glab auth login`) y pide que te habiliten el conector en aXet Agentic si lo
+   elegiste.
+2. Cárgalo e inicia aXet.code desde esa terminal: `set -a; source .agentic-flow.env; set +a`.
+3. Ejecuta `%agentic-flow-init check`: prueba cada integración en solo lectura, completa los
+   estados del tracker y el mapeo de herramientas, y marca con ⏳ lo que falte.
 
 ## 2. Completar una historia
 

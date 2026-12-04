@@ -2,11 +2,11 @@
 
 ## 1. Init
 
-1. Instala el plugin (ver `README.md`) y define las variables de entorno del modo API que
-   vayas a usar.
+1. Instala el plugin (ver `README.md`). No necesitas tokens ni accesos todavía.
 2. Abre Claude Code en la raíz del proyecto o workspace y ejecuta `/agentic-flow:init`.
 3. Responde las preguntas. Cada una trae un valor propuesto a partir de lo detectado: el
-   remote git, los CLIs autenticados, los servidores MCP y el stack de cada repo.
+   remote git y el stack de cada repo. Te pregunta qué herramientas usas (GitLab o GitHub, Jira
+   o Trello, etc.) y cómo accederás a ellas.
 4. En el paso de conocimiento:
    - Adopta un documento existente, o genera uno nuevo. Para generarlo responde las
      preguntas iniciales, deja que analice los repos y contesta la entrevista hasta que
@@ -14,7 +14,16 @@
    - Revisa el índice propuesto antes de que lo escriba.
 5. Revisa `.claude/agentic-flow.yaml` y ajusta las reglas de `.claude/rules/` a tu
    equipo.
-6. Ejecuta `/agentic-flow:init check` para probar cada integración en modo lectura.
+6. Al terminar, el init te entrega la lista de **accesos pendientes** y deja `.agentic-flow.env`
+   con las variables vacías.
+
+## 1b. Accesos
+
+1. Pega tus tokens en `.agentic-flow.env` (nunca en el chat) y autentica lo que use CLI o MCP
+   (`gh auth login`, `glab auth login`).
+2. Cárgalo e inicia Claude Code desde esa terminal: `set -a; source .agentic-flow.env; set +a`.
+3. Ejecuta `/agentic-flow:init check`: prueba cada integración en solo lectura, completa los
+   estados del tracker y el mapeo de herramientas, y marca con ⏳ lo que falte.
 
 ## 2. Una historia de punta a punta
 

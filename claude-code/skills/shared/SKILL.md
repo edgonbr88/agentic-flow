@@ -22,6 +22,7 @@ Lee estos documentos antes de actuar en cualquier rol de agentic-flow:
    y consume cada rol y dónde viven.
 4. **Conocimiento** — `${CLAUDE_PLUGIN_ROOT}/skills/shared/knowledge.md`: cómo usar y
    mantener el archivo de conocimiento del proyecto (registro selectivo, no bitácora).
+5. **Credenciales** — `${CLAUDE_PLUGIN_ROOT}/skills/shared/credentials.md`: orden de trabajo (configurar primero, accesos después), archivo `.agentic-flow.env`, catálogo de variables y checklist de pendientes.
 
 Los scripts auxiliares viven en `${CLAUDE_PLUGIN_ROOT}/scripts/` y se ejecutan con
 `python3`. Las plantillas que se copian a los proyectos viven en

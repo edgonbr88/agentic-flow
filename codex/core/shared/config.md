@@ -75,7 +75,7 @@ Verifica también que las rutas que vas a usar existen (`repos[].path`, `knowled
 ## Secretos
 
 - La config guarda **nombres** de variables de entorno, nunca valores.
-- Nunca pidas al usuario que pegue un token en el chat. Si falta, indica qué variable definir y dónde (`~/.bashrc`/`~/.zshrc`, o un `.env` fuera de git cargado con `set -a; source <archivo>; set +a`).
+- Nunca pidas al usuario que pegue un token en el chat. El init crea `.agentic-flow.env` en la raíz con las variables **vacías** (ignorado por git, permisos `600`) para que él las rellene; no lo leas ni lo edites. Si falta una variable, indica cuál definir y remite a `credentials.md`. Alternativa: `~/.bashrc`/`~/.zshrc`. Se carga con `set -a; source .agentic-flow.env; set +a` antes de iniciar el cliente.
 - Para comprobar si una variable está definida usa `test -n "$NOMBRE" && echo definida`; nunca `echo $NOMBRE`.
 - No incluyas tokens en commits, artefactos, descripciones de PR ni en el archivo de conocimiento.
 - Los scripts de `<PLUGIN_ROOT>/scripts/` reciben el **nombre** de la variable (`--token-env`, `--user-env`, `--key-env`) y salen con código 2 si no está definida.

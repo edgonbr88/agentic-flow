@@ -50,33 +50,7 @@ Copia la carpeta en `.agents/plugins/agentic-flow/` dentro del repositorio o reg
 
 Todo se guarda en un solo archivo, `.agents/agentic-flow.yaml`, en la raíz del proyecto o workspace. Lo crea `/agentic-flow-init`. La referencia completa de claves está en `core/shared/config.md`.
 
-Antes del init, prepara el acceso que vayas a usar en cada integración:
-
-| Modo | Qué preparar |
-|---|---|
-| MCP | Configura el servidor en `~/.gemini/config/mcp_config.json` (o desde *Additional Options (...) > MCP Servers*). El init lista los servidores activos y te pide elegir uno. Si el servidor no tiene preset, el init propone el mapeo de sus herramientas y lo guarda en `mcp_tools`. |
-| CLI | `glab auth login` / `gh auth login`. Para self-hosted: `glab auth login --hostname gitlab.miempresa.com`, `gh auth login --hostname github.miempresa.com`. |
-| API con token | Define las variables de entorno. La config solo guarda el **nombre** de la variable, nunca el valor. |
-
-Variables sugeridas para el modo API (el init te deja elegir otros nombres):
-
-| Variable | Para qué | Permisos mínimos |
-|---|---|---|
-| `GITLAB_TOKEN` | GitLab: ramas, MRs, pipelines | `api` (`read_api` si solo lees) |
-| `GITLAB_VULN_API_TOKEN` | GitLab Vulnerability Report (remediate) | `read_api` con acceso al grupo |
-| `GITHUB_TOKEN` | GitHub: PRs, checks, Dependabot, issues | fine-grained: Contents RW, Pull requests RW, Checks/Actions R, Dependabot alerts R, Issues RW si es tu tracker (clásico: `repo`, `security_events`) |
-| `BITBUCKET_TOKEN` (+ `BITBUCKET_USER` con auth basic) | Bitbucket: ramas, PRs, pipelines | Cloud: repositorios RW, pull requests RW, pipelines R. DC: HTTP access token con escritura en el repo |
-| `JIRA_API_TOKEN` + `JIRA_EMAIL` | Jira Cloud (auth basic) | los permisos de tu usuario en el proyecto |
-| `JIRA_API_TOKEN` (solo PAT) | Jira Server/DC (auth bearer) | los permisos de tu usuario en el proyecto |
-| `TRELLO_API_KEY` + `TRELLO_TOKEN` | Trello | token con `read,write` sobre el tablero |
-| `E2E_BASE_URL` | URL del ambiente para las pruebas generadas | — |
-
-Dónde definirlas:
-
-- En `~/.bashrc` o `~/.zshrc` (`export GITHUB_TOKEN=…`).
-- O en un `.env` **fuera de cualquier repo git**, con permisos `600`, cargado antes de abrir Antigravity: `set -a; source /ruta/.env; set +a`.
-
-Nunca commitees tokens ni los pegues en el chat. Los scripts los leen del entorno y los ocultan en sus mensajes de error.
+Los accesos (tokens, CLI, conectores) **no hacen falta para ejecutar el init**: se preparan después, con la lista que el init te entrega (ver [Configurar accesos](#configurar-accesos-después-del-init)).
 
 ## Primer uso
 
@@ -86,9 +60,9 @@ En la raíz del proyecto (o del workspace con varios repos), abre Antigravity y 
 /agentic-flow-init
 ```
 
-El init detecta lo que hay (remotes git, CLIs autenticados, servidores MCP, variables de entorno, stack de cada repo) y pregunta de a una cosa, con valores propuestos:
+El init detecta lo que hay (remotes git, stack de cada repo y, si existen, CLIs, servidores MCP y variables) y pregunta de a una cosa, con valores propuestos. Si algo de eso aún no está preparado no es un problema: queda como pendiente.
 
-1. **Repositorio:** proveedor, cloud o self-hosted, y modo de acceso.
+1. **Repositorio:** qué herramienta usas (GitLab, GitHub, Bitbucket…), cloud o self-hosted, y qué modo de acceso usarás.
 2. **Repos y comandos:** uno o varios, y los comandos de formato, test y build de cada uno.
 3. **Ramas:** integración, producción y los patrones de rama de feature, fix y backport.
 4. **Tracker:** proveedor, acceso, proyecto o tablero, y los estados reales mapeados a `to_refine`, `ready`, `in_progress`, `in_review` y `done`.
@@ -101,21 +75,62 @@ Genera:
 
 - `.agents/agentic-flow.yaml`: la configuración.
 - `.agents/rules/`: `story-template.md`, `coding-rules.md`, `review-rules.md`, `testing.md` y `planning.md`, para que los ajustes al proyecto.
+- `.agentic-flow.env`: variables vacías para que pegues tus credenciales (ignorado por git).
 - El archivo de conocimiento (por defecto `PROJECT_KNOWLEDGE.md`).
 - Opcionalmente, un bloque en `AGENTS.md` (o `GEMINI.md`) que indica usar y mantener el archivo de conocimiento.
 - `.agentic/` (o el `artifacts_dir` que elijas): artefactos por historia.
 
-Al final te lista las variables de entorno que faltan.
+Genera la configuración sin pedirte accesos y, al final, te entrega la lista de accesos pendientes y deja `.agentic-flow.env` para pegar tus credenciales (ver abajo).
 
-- `/agentic-flow-init check` valida la config y prueba cada integración (solo lectura).
+- `/agentic-flow-init check` (después de preparar los accesos) valida la config, prueba cada integración (solo lectura) y completa los pendientes.
 - `/agentic-flow-init edit <sección>` cambia una sola sección (`vcs`, `repos`, `branches`, `tracker`, `testing`, `security`, `knowledge`, `review`).
 
-El init nunca ejecuta operaciones git, nunca escribe tokens y nunca modifica la configuración MCP.
+El init nunca ejecuta operaciones git, nunca escribe tokens (solo crea `.agentic-flow.env` con variables vacías) y nunca modifica la configuración MCP.
 
 Hay ejemplos completos en `examples/`:
 
 - `examples/enterprise-gitlab-jira`: GitLab y Jira vía MCP, cinco repos, Playwright.
 - `examples/startup-github-trello`: GitHub vía CLI y Trello vía API.
+
+## Configurar accesos (después del init)
+
+El init termina con la configuración lista y te dice **qué accesos faltan** según las herramientas que elegiste (GitLab o GitHub, Jira o Trello, etc.). Para las que usan API con token, deja en la raíz del proyecto un archivo `.agentic-flow.env` con las variables **vacías** (permisos `600`, y antes lo agrega al `.gitignore`). Solo tienes que:
+
+1. **Pegar los valores** en `.agentic-flow.env` (nunca en el chat). Contiene únicamente las variables de tu configuración.
+2. **Cargarlo e iniciar Antigravity desde esa terminal:**
+
+   ```bash
+   cd /ruta/al/proyecto
+   set -a; source .agentic-flow.env; set +a
+   Antigravity
+   ```
+
+   Las variables se leen al iniciar: si las pegas con Antigravity abierto, ciérralo y vuelve a abrirlo así. Inicia Antigravity desde esa misma terminal (una app abierta desde el menú no hereda las variables).
+3. **Autenticar lo que no usa variables:** `glab auth login` / `gh auth login` para CLI (con `--hostname` en self-hosted) y el servidor MCP o conector si lo elegiste.
+4. **Ejecutar `/agentic-flow-init check`.** Valida cada conexión en solo lectura, completa lo que dependía del acceso (estados del tracker, mapeo de herramientas) y marca con ⏳ lo que siga pendiente.
+
+Si no quieres el archivo, el init te entrega la misma lista como checklist en el chat y puedes definir las variables en `~/.zshrc` o `~/.bashrc`. La referencia completa está en `core/shared/credentials.md`.
+
+| Modo | Qué preparar |
+|---|---|
+| MCP | Configura el servidor en `~/.gemini/config/mcp_config.json` (o desde *Additional Options (...) > MCP Servers*). El init lista los servidores activos y te pide elegir uno. Si el servidor no tiene preset, el init propone el mapeo de sus herramientas y lo guarda en `mcp_tools`. |
+| CLI | `glab auth login` / `gh auth login`. Para self-hosted: `glab auth login --hostname gitlab.miempresa.com`, `gh auth login --hostname github.miempresa.com`. |
+| API con token | Define las variables de entorno. La config solo guarda el **nombre** de la variable, nunca el valor. |
+
+Variables que el init puede pedirte (eligió nombres propuestos; puedes cambiarlos):
+
+| Variable | Para qué | Permisos mínimos |
+|---|---|---|
+| `GITLAB_TOKEN` | GitLab: ramas, MRs, pipelines | `api` (`read_api` si solo lees) |
+| `GITLAB_VULN_API_TOKEN` | GitLab Vulnerability Report (remediate) | `read_api` con acceso al grupo |
+| `GITHUB_TOKEN` | GitHub: PRs, checks, Dependabot, issues | fine-grained: Contents RW, Pull requests RW, Checks/Actions R, Dependabot alerts R, Issues RW si es tu tracker (clásico: `repo`, `security_events`) |
+| `BITBUCKET_TOKEN` (+ `BITBUCKET_USER` con auth basic) | Bitbucket: ramas, PRs, pipelines | Cloud: repositorios RW, pull requests RW, pipelines R. DC: HTTP access token con escritura en el repo |
+| `JIRA_API_TOKEN` + `JIRA_EMAIL` | Jira Cloud (auth basic) | los permisos de tu usuario en el proyecto |
+| `JIRA_API_TOKEN` (solo PAT) | Jira Server/DC (auth bearer) | los permisos de tu usuario en el proyecto |
+| `TRELLO_API_KEY` + `TRELLO_TOKEN` | Trello | token con `read,write` sobre el tablero |
+| `E2E_BASE_URL` | URL del ambiente para las pruebas generadas | — |
+
+Nunca commitees tokens ni los pegues en el chat. Los scripts los leen del entorno y los ocultan en sus mensajes de error.
 
 ## Archivo de conocimiento
 
@@ -203,8 +218,9 @@ Los archivos del proyecto quedan, por si los quieres conservar o borrar a mano:
 |---|---|
 | "No encontré `.agents/agentic-flow.yaml`" | Ejecuta `/agentic-flow-init` en la raíz del proyecto. La config se busca subiendo desde el directorio actual. |
 | Las skills o agentes no aparecen tras instalar | Reinicia Antigravity (un directorio de plugin nuevo solo se descubre al arrancar). |
+| El init dice ⏳ pendiente aunque ya pegué el valor | Antigravity lee las variables al iniciar. Ciérralo y ábrelo desde la terminal donde ejecutaste `set -a; source .agentic-flow.env; set +a`, y repite `/agentic-flow-init check`. |
 | Un script termina con código 2 | Falta configuración o la variable de entorno no está definida en la sesión. Exporta la variable y reinicia Antigravity. |
-| Un script termina con código 3, o error 401/403 | El token es inválido, expiró o le faltan permisos (ver la tabla de Configuración). En self-hosted, revisa `host` y `deployment`. |
+| Un script termina con código 3, o error 401/403 | El token es inválido, expiró o le faltan permisos (ver [Configurar accesos](#configurar-accesos-después-del-init)). En self-hosted, revisa `host` y `deployment`. |
 | El servidor MCP no aparece o no responde | Revisa `~/.gemini/config/mcp_config.json` o *Additional Options (...) > MCP Servers*. Si no está disponible, cambia ese acceso a cli o api con `/agentic-flow-init edit vcs` (o `tracker`). |
 | "Herramienta MCP sin mapeo" | El servidor no tiene preset, o cambió los nombres de sus herramientas. Ejecuta `/agentic-flow-init edit vcs` (o `tracker`) para rehacer `mcp_tools`. |
 | Las pruebas generadas no encuentran la URL | Define `E2E_BASE_URL` (o la variable de `testing.base_url_env`) antes de ejecutarlas. |

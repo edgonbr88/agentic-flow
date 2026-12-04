@@ -1,5 +1,7 @@
 # Validación de conexiones (solo lectura)
 
+Se ejecutan solo cuando las credenciales de la integración están presentes (variables definidas, CLI autenticada o conector disponible). Si falta alguna, la integración queda **pendiente** y no se llama: un acceso sin preparar no es un fallo.
+
 | Integración | Modo | Llamada de verificación | Éxito |
 |---|---|---|---|
 | GitLab | mcp | `gitlab_repository_details` (tars-gitlab) o `get_project` (oficial) sobre el primer repo | devuelve el proyecto |
