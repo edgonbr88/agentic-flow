@@ -41,7 +41,7 @@ Lee antes: `<PLUGIN_ROOT>/core/shared/overview.md`, `<rules_dir>/testing.md` si 
 1. Lee el reporte (JUnit XML o JSON del runner) y mapea cada resultado a su caso por el ID del nombre del test. Casos del plan sin resultado → `BLOQUEADO` (no ejecutado).
 2. Estados: `PASS`, `FAIL`, `BLOQUEADO` (no se pudo ejecutar: datos inexistentes, ambiente caído, skip). Respeta "valores especiales" y "fuera de alcance" del plan: no son fallas.
 3. Si el usuario entrega capturas, logs o errores de consola, úsalos como evidencia.
-4. Escribe `<artifacts_dir>/stories/<KEY>/test-results.md` y, si hay al menos un FAIL, `correction-plan.md`, con el formato de [references/results-format.md](./references/results-format.md) (`<SKILLS_DIR>/agentic-flow-test/references/results-format.md`). Para la causa probable usa `plan.md`, el diff de la rama y `knowledge.primary`.
+4. Escribe `<artifacts_dir>/stories/<KEY>/test-results.md` y, si hay al menos un FAIL, `correction-plan.md`, con el formato de [references/results-format.md](./references/results-format.md) (`<SKILLS_DIR>/agentic-flow-test/references/results-format.md`). Para la causa probable usa `plan.md`, el diff de la rama, `knowledge.primary` y el `knowledge.module_file` de los módulos afectados.
 5. Reporta: estado general (APROBADO/RECHAZADO), X/Y PASS, rutas de los archivos, resumen de fallas críticas y siguiente paso (corregir con el implementor sobre la misma rama y volver a ejecutar).
 
 ## Reglas

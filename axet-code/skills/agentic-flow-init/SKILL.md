@@ -1,6 +1,6 @@
 ---
 name: agentic-flow-init
-description: "Configura agentic-flow en aXet.code sin exigir accesos previos: detecta repos y stack, pregunta qué herramientas usas (GitLab/GitHub, Jira/Trello…), escribe .axet-code/agentic-flow.yaml y reglas, deja .agentic-flow.env listo para pegar credenciales y entrega la lista de accesos pendientes; `check` valida y completa pendientes."
+description: "Configura agentic-flow en aXet.code sin exigir accesos previos: si el directorio está vacío activa el descubrimiento de proyecto desde cero; detecta repos y stack, pregunta qué herramientas usas (GitLab/GitHub, Jira/Trello…), escribe .axet-code/agentic-flow.yaml y reglas, deja .agentic-flow.env listo para pegar credenciales y entrega la lista de accesos pendientes; `check` valida y completa pendientes."
 ---
 
 # Configuración guiada de agentic-flow
@@ -29,6 +29,13 @@ Lee `<PLUGIN_ROOT>/core/shared/config.md` (esquema) antes de empezar.
 ### 0. Detección
 
 Antes de preguntar, detecta todo lo posible siguiendo [references/detection.md](./references/detection.md) (`<SKILLS_DIR>/agentic-flow-init/references/detection.md`) y muestra un resumen corto de lo encontrado. Los accesos presentes son solo informativos: que no haya CLI autenticada, variables ni conectores **no es un error ni detiene el init**; solo cambia qué propones como recomendado. Si algo solo puede resolverse con acceso (estados reales del tracker, herramientas de un conector, una validación), pregunta si el usuario lo sabe o déjalo `null`/`{}` como **pendiente** y complétalo en `%agentic-flow-init check`.
+
+**Proyecto desde cero (directorio vacío):** si la detección no encuentra código fuente, manifiestos ni repositorios con contenido (ignorando archivos vacíos o metadatos como `.axet-code/` y `.git/` vacío):
+
+1. Informa al usuario que el directorio está vacío y asume que va a empezar un proyecto desde cero. Confirma con `ask_user` (opciones: iniciar descubrimiento guiado de negocio y arquitectura "(Recomendada)" / omitir descubrimiento e ir directo a la configuración manual).
+2. Si acepta, ejecuta el procedimiento completo de `%agentic-flow-discovery` (skill `agentic-flow-discovery`, `<SKILLS_DIR>/agentic-flow-discovery/SKILL.md`) **antes** de continuar con los pasos 1–9: indaga sobre aspectos de negocio, aspectos técnicos y gestión de riesgos, y escribe `PROJECT_KNOWLEDGE.md` (o la ruta elegida) como conocimiento inicial.
+3. Usa las decisiones técnicas obtenidas en el descubrimiento (stack, estructura de repositorios prevista, pruebas, infraestructura, seguridad) como propuestas por defecto en los pasos 1–8.
+4. Para integraciones que aún no existen (repositorio remoto sin crear, comandos todavía no definidos, tracker aún no elegido o seguridad pendiente), permite dejarlas como pendientes o `none`/`[]` para completarlas luego con `%agentic-flow-init edit <sección>`, y en `## Validación` repórtalas como pendientes/omitidas en vez de error.
 
 ### 1. Repositorio (`vcs`)
 
@@ -66,11 +73,12 @@ Fuentes de vulnerabilidades (propón `gitlab-vuln-report` o `github-dependabot` 
 
 ### 7. Conocimiento (`knowledge`)
 
-1. Busca candidatos existentes: archivos `*KNOWLEDGE*.md`, documentos grandes en la raíz o en `docs/`, y archivos referenciados por `AGENTS.md`.
-2. Si hay uno adecuado, ofrece **adoptarlo** como `knowledge.primary` (y, opcionalmente, completar secciones faltantes con `%agentic-flow-knowledge refresh`).
-3. Si no, propone `PROJECT_KNOWLEDGE.md` en la raíz y ejecuta el procedimiento de `%agentic-flow-knowledge generate` (skill `agentic-flow-knowledge`): preguntas iniciales, análisis, entrevista, confirmación y escritura.
-4. Otros documentos de referencia → `knowledge.docs`.
-5. Ofrece `%agentic-flow-knowledge agents-md` para agregar a `AGENTS.md` la regla de uso y mantenimiento del conocimiento en cualquier sesión.
+1. Pregunta el modo de conocimiento (`knowledge.modular`: `auto` / `true` / `false` y `knowledge.module_file`, por defecto `KNOWLEDGE.md`). Propón `true` (o `auto`) si hay varios repos o módulos con responsabilidad propia (o planeados en el descubrimiento) para mantener `knowledge.primary` como contexto global e índice ligero y ahorrar contexto; en proyectos chicos de un solo módulo puede quedar `false` o `auto`.
+2. Si en el paso 0 ejecutaste `%agentic-flow-discovery` (proyecto desde cero), adopta el archivo generado (`PROJECT_KNOWLEDGE.md` o la ruta elegida) como `knowledge.primary` sin repetir `knowledge generate`, confirma `knowledge.docs` y pasa al punto 6.
+3. En proyectos existentes, busca candidatos: archivos `*KNOWLEDGE*.md`, documentos grandes en la raíz o en `docs/`, y archivos referenciados por `AGENTS.md`.
+4. Si hay uno adecuado, ofrece **adoptarlo** como `knowledge.primary` (y, opcionalmente, completar secciones faltantes con `%agentic-flow-knowledge refresh` o dividirlo por subdirectorio/módulo con `%agentic-flow-knowledge split`).
+5. Si no, propone `PROJECT_KNOWLEDGE.md` en la raíz y ejecuta el procedimiento de `%agentic-flow-knowledge generate` (skill `agentic-flow-knowledge`): preguntas iniciales, análisis, estructura único vs. modular, entrevista, confirmación y escritura.
+6. Otros documentos de referencia → `knowledge.docs`, y ofrece `%agentic-flow-knowledge agents-md` para agregar a `AGENTS.md` la regla de uso, carga bajo demanda y mantenimiento del conocimiento en cualquier sesión.
 
 ### 8. Idioma, artefactos y revisión
 

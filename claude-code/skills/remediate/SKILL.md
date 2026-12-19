@@ -79,7 +79,7 @@ Se ejecuta en la sesión principal (orquesta y lanza subagentes).
    del repo, lista de hallazgos de ese repo (paquete, versión del scan, CVE, severidad,
    fix sugerido si lo hay), la indicación de que la aprobación ya se dio, que ejecute el
    **Ciclo por repo** completo hasta el PR y el bucle post-PR, que no incluya secretos y:
-   *"no edites `knowledge.primary`; devuelve `KNOWLEDGE_CANDIDATES`"*.
+   *"no edites archivos de conocimiento (`knowledge.primary` ni `<module_file>`); devuelve `KNOWLEDGE_CANDIDATES` indicando el destino"*.
 7. **Consolidar** cuando todos terminen: PRs creados (URL), repos sin cambios necesarios
    (todo ya estaba remediado en integración), omitidos y bloqueados (con motivo), secretos
    pendientes de rotación y hallazgos sin fix disponible. Aplica
@@ -147,8 +147,9 @@ Lo ejecuta el agente `vuln-remediator` (o la sesión en modo manual).
 
 ## Conocimiento
 
-Al iniciar lee `knowledge.primary` (versiones de lenguaje, registro, particularidades de
-los repos). Al terminar aplica `${CLAUDE_PLUGIN_ROOT}/skills/shared/knowledge.md` (en modo
+Al iniciar lee `knowledge.primary` y, si existe, el `knowledge.module_file` solo del
+repo/subdirectorio asignado (versiones de lenguaje, registro, particularidades locales; no
+cargues otros módulos). Al terminar aplica `${CLAUDE_PLUGIN_ROOT}/skills/shared/knowledge.md` (en modo
 subagente: devuelve `KNOWLEDGE_CANDIDATES`). Para este rol suele calificar: casos de
 versiones con trampas (artefactos renombrados, fixes por rama minor), versiones que no
 existen en el registro, peers que el CI rechaza; si el caso es genérico, sugiere agregarlo

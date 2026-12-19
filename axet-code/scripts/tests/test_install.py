@@ -31,7 +31,8 @@ class InstallTest(unittest.TestCase):
         for name in inst.AGENT_NAMES:
             self.assertTrue((self.layout.agents / f"{name}.md").is_file())
         for relative in ("core/shared/runtime.md", "templates/agentic-flow.yaml",
-                         "scripts/jira.py", "scripts/_http.py", "examples/startup-github-trello/README.md"):
+                         "templates/knowledge-module.md", "scripts/jira.py", "scripts/_http.py",
+                         "examples/startup-github-trello/README.md"):
             self.assertTrue((self.layout.plugin / relative).is_file(), relative)
         self.assertFalse((self.layout.plugin / "scripts/validate_plugin.py").exists())
         self.assertFalse((self.layout.plugin / "scripts/tests").exists())

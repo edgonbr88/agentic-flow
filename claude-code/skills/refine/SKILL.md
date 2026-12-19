@@ -30,7 +30,8 @@ Lee antes: `${CLAUDE_PLUGIN_ROOT}/skills/shared/SKILL.md` y la skill `tracker`
      (propón el primero o el de mayor prioridad).
    - Con `$ARGUMENTS`: `tracker.get(id)`.
 2. **Analizar.** Lee el título, la descripción y los comentarios del ítem. Cruza con
-   `knowledge.primary`, `knowledge.docs` y el código si hace falta. Usa las dimensiones de
+   `knowledge.primary` (y el `knowledge.module_file` solo de los subdirectorios/módulos
+   involucrados según su índice), `knowledge.docs` y el código si hace falta. Usa las dimensiones de
    `<rules_dir>/story-template.md`; si no existe, las de
    `${CLAUDE_PLUGIN_ROOT}/templates/rules/story-template.md` (negocio, datos sensibles y
    regulación, arquitectura, seguridad y roles). Identifica vacíos, ambigüedades,

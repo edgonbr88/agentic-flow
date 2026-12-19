@@ -5,7 +5,7 @@ Flujo de desarrollo agéntico genérico para cualquier proyecto (refinar histori
 - **Repositorio (VCS):** GitLab, GitHub o Bitbucket (cloud o self-hosted: GitLab self-managed, GitHub Enterprise Server, Bitbucket Data Center).
 - **Tracker:** Jira (Cloud o Server/DC), Trello, GitHub Issues, Linear, otro o ninguno.
 - **Modos de acceso:** servidor MCP o conector, CLI (`glab`, `gh`) o API con token. Se preparan **después** del `init` (solo se guardan nombres de variables de entorno, nunca secretos).
-- **Conocimiento vivo:** mantiene un documento base del proyecto (`PROJECT_KNOWLEDGE.md` o el que elijas) con registro selectivo.
+- **Conocimiento vivo (modular por subdirectorio):** mantiene un documento principal (`PROJECT_KNOWLEDGE.md` o el que elijas) como contexto global e índice, y archivos `KNOWLEDGE.md` por módulo/subdirectorio que se cargan bajo demanda solo cuando la tarea los involucra.
 
 ## Estructura del repositorio
 
@@ -78,7 +78,7 @@ Copia `antigravity/` en `.agents/plugins/agentic-flow/` dentro del repositorio o
 
 ### Verificación y configuración de un proyecto
 
-1. Tras reiniciar Antigravity, escribe `/agentic-flow-` en el chat: deben listarse las 9 skills (`agentic-flow-init`, `agentic-flow-knowledge`, `agentic-flow-refine`, `agentic-flow-plan`, `agentic-flow-implement`, `agentic-flow-review`, `agentic-flow-test`, `agentic-flow-remediate`, `agentic-flow-backport`) y los 7 agentes `agentic-flow-*`.
+1. Tras reiniciar Antigravity, escribe `/agentic-flow-` en el chat: deben listarse las 10 skills (`agentic-flow-init`, `agentic-flow-discovery`, `agentic-flow-knowledge`, `agentic-flow-refine`, `agentic-flow-plan`, `agentic-flow-implement`, `agentic-flow-review`, `agentic-flow-test`, `agentic-flow-remediate`, `agentic-flow-backport`) y los 7 agentes `agentic-flow-*`.
 2. Abre la raíz del proyecto (o del workspace multi-repo) y ejecuta:
    ```text
    /agentic-flow-init
@@ -125,7 +125,7 @@ claude --plugin-dir /ruta/a/agentic-flow/claude-code
 
 ### Verificación y configuración de un proyecto
 
-1. En una sesión de Claude Code escribe `/agentic-flow:`: deben aparecer `init`, `knowledge`, `refine`, `plan`, `implement`, `review`, `test`, `remediate` y `backport`. `/agents` debe listar los 7 agentes `agentic-flow:*`.
+1. En una sesión de Claude Code escribe `/agentic-flow:`: deben aparecer `init`, `discovery`, `knowledge`, `refine`, `plan`, `implement`, `review`, `test`, `remediate` y `backport`. `/agents` debe listar los 7 agentes `agentic-flow:*`.
 2. Abre Claude Code en la raíz del proyecto (o workspace multi-repo) y ejecuta:
    ```text
    /agentic-flow:init
@@ -174,7 +174,7 @@ codex plugin add agentic-flow@agentic-flow-codex-local
 
 También puedes usar `/plugins` después de registrar el marketplace. Abre una sesión
 nueva; en la app de escritorio, reinicia si la fuente nueva no aparece. Usa `/skills`
-o escribe `$` en el chat y selecciona `agentic-flow:init`. Deben aparecer las nueve
+o escribe `$` en el chat y selecciona `agentic-flow:init`. Deben aparecer las diez
 skills con el prefijo `agentic-flow:` agregado por Codex.
 
 ### Instalar los siete agentes (opcional)
@@ -292,8 +292,9 @@ Flujo de una historia: **refiner → planner → implementor → reviewer → te
 
 | Acción | Antigravity | Claude Code | Codex | aXet.code |
 |---|---|---|---|---|
-| Configuración guiada | `/agentic-flow-init [check \| edit <sección>]` | `/agentic-flow:init [check \| edit <sección>]` | `$agentic-flow:init [check \| edit <sección>]` | `%agentic-flow-init [check \| edit <sección>]` |
-| Base de conocimiento | `/agentic-flow-knowledge [generate \| refresh \| audit \| agents-md]` | `/agentic-flow:knowledge [generate \| refresh \| audit \| claude-md]` | `$agentic-flow:knowledge [generate \| refresh \| audit \| agents-md]` | `%agentic-flow-knowledge [generate \| refresh \| audit \| agents-md]` |
+| Configuración guiada (si el directorio está vacío, activa el descubrimiento desde cero) | `/agentic-flow-init [check \| edit <sección>]` | `/agentic-flow:init [check \| edit <sección>]` | `$agentic-flow:init [check \| edit <sección>]` | `%agentic-flow-init [check \| edit <sección>]` |
+| Descubrimiento de proyecto desde cero (negocio, técnico y riesgos) | `/agentic-flow-discovery [completar]` | `/agentic-flow:discovery [completar]` | `$agentic-flow:discovery [completar]` | `%agentic-flow-discovery [completar]` |
+| Base de conocimiento (índice global + `KNOWLEDGE.md` por módulo) | `/agentic-flow-knowledge [generate \| split \| refresh \| audit \| agents-md]` | `/agentic-flow:knowledge [generate \| split \| refresh \| audit \| claude-md]` | `$agentic-flow:knowledge [generate \| split \| refresh \| audit \| agents-md]` | `%agentic-flow-knowledge [generate \| split \| refresh \| audit \| agents-md]` |
 | Refinar ítem del tracker | `/agentic-flow-refine [<id>]` | `/agentic-flow:refine [<id>]` | `$agentic-flow:refine [<id>]` | `%agentic-flow-refine [<id>]` |
 | Planificar historia (`spec.md`, `plan.md`) | `/agentic-flow-plan [<KEY>]` | `/agentic-flow:plan [<KEY>]` | `$agentic-flow:plan [<KEY>]` | `%agentic-flow-plan [<KEY>]` |
 | Implementar plan con TDD y abrir PR | `/agentic-flow-implement <KEY>` | `/agentic-flow:implement <KEY>` | `$agentic-flow:implement <KEY>` | `%agentic-flow-implement <KEY>` |

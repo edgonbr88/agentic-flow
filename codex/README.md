@@ -1,8 +1,9 @@
 # agentic-flow para Codex
 
-Plugin con nueve skills para configurar un proyecto, refinar historias, planificar,
-implementar con TDD, revisar PRs/MRs, generar pruebas E2E, remediar vulnerabilidades
-y preparar backports. Incluye siete roles opcionales en el formato TOML de Codex.
+Plugin con diez skills para configurar un proyecto (incluyendo descubrimiento guiado
+para proyectos desde cero), refinar historias, planificar, implementar con TDD, revisar
+PRs/MRs, generar pruebas E2E, remediar vulnerabilidades y preparar backports. Incluye
+siete roles opcionales en el formato TOML de Codex.
 
 La configuración del flujo es independiente: `.codex/agentic-flow.yaml` y
 `.codex/rules/`. Conserva las integraciones GitLab, GitHub y Bitbucket, los trackers
@@ -48,7 +49,7 @@ codex plugin list --json
 ```
 
 En el chat usa `/skills` o escribe `$` y selecciona **agentic-flow:init**. Deben
-estar disponibles las nueve skills de la tabla de uso. Codex añade el espacio de nombres `agentic-flow:` a los nombres internos
+estar disponibles las diez skills de la tabla de uso. Codex añade el espacio de nombres `agentic-flow:` a los nombres internos
 (`init`, `plan`, etc.); los ejemplos usan esos nombres completos. Las invocaciones con `$` se escriben en el
 chat de Codex, no en la terminal del sistema.
 
@@ -107,14 +108,18 @@ $agentic-flow:init
 ```
 
 El asistente detecta repos, ramas y stack, y pregunta qué herramientas usarás (GitLab o
-GitHub, Jira o Trello, etc.) y cómo accederás a ellas. Si algo de acceso aún no está
-preparado no es un problema: queda como pendiente. Tras revisar el resultado, genera:
+GitHub, Jira o Trello, etc.) y cómo accederás a ellas. Si el directorio está vacío, asume
+que vas a empezar un proyecto desde cero y ofrece lanzar `$agentic-flow:discovery` para
+guiarte sobre negocio, aspectos técnicos y riesgos antes de configurar las integraciones.
+Si algún acceso aún no está preparado no es un problema: queda como pendiente. Tras revisar
+el resultado, genera:
 
 - `.codex/agentic-flow.yaml`: proveedores, repos, comandos, ramas, tracker,
   pruebas, seguridad y conocimiento.
 - `.codex/rules/`: reglas de código, revisión, historias, pruebas y planificación.
   Cada skill lee explícitamente las reglas que necesita.
-- `PROJECT_KNOWLEDGE.md`, o el documento existente que elijas adoptar.
+- `PROJECT_KNOWLEDGE.md` (contexto global e índice), o el documento existente que elijas
+  adoptar, más `KNOWLEDGE.md` por subdirectorio/módulo en modo modular para ahorrar contexto.
 - `.agentic/`, o el `artifacts_dir` configurado, para artefactos del flujo.
 - `.agentic-flow.env`: variables vacías para que pegues tus credenciales (ignorado por git).
 - Opcionalmente un bloque en `AGENTS.md`, delimitado por
@@ -173,8 +178,9 @@ y `review`. El esquema completo está en [core/shared/config.md](./core/shared/c
 
 | Skill en el chat | Resultado |
 |---|---|
-| `$agentic-flow:init [check \| edit <sección>]` | Configuración y validación |
-| `$agentic-flow:knowledge [generate \| refresh \| audit \| agents-md]` | Conocimiento y bloque de `AGENTS.md` |
+| `$agentic-flow:init [check \| edit <sección>]` | Configuración y validación (si el directorio está vacío, activa el descubrimiento desde cero) |
+| `$agentic-flow:discovery [completar]` | Descubrimiento guiado de negocio, aspectos técnicos y riesgos para proyectos desde cero |
+| `$agentic-flow:knowledge [generate \| split \| refresh \| audit \| agents-md]` | Conocimiento (índice global + `KNOWLEDGE.md` por módulo) y bloque de `AGENTS.md` |
 | `$agentic-flow:refine [<id>]` | Historia refinada y criterios de aceptación |
 | `$agentic-flow:plan [<KEY>]` | `spec.md` y `plan.md` |
 | `$agentic-flow:implement <KEY>` | Implementación probada, PR por repo y `test-plan.md` |

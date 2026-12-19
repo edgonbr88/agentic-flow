@@ -19,7 +19,7 @@ Se ejecutan solo cuando las credenciales de la integración están presentes (va
 | Vulnerabilidades GitLab | api | `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/gitlab_vulns.py --host <host> --token-env <VAR> --group <scope> --severity CRITICAL` | exit 0 |
 | Vulnerabilidades GitHub | api | `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/github_vulns.py --token-env <VAR> --org <scope> --severity critical` | exit 0 |
 | Pruebas | — | existe `suite_path` (si se configuró) y la variable `base_url_env` está definida | — |
-| Conocimiento | — | existe `knowledge.primary`; existen los `knowledge.docs` | — |
+| Conocimiento | — | existe `knowledge.primary`; existen los `knowledge.docs`; si hay índice modular, existen los `<subdirectorio>/<module_file>` referenciados | — |
 | Reglas | — | existe `knowledge.rules_dir` | — |
 
 Interpretación de errores:

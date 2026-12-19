@@ -4,9 +4,12 @@
 
 1. Instala el plugin (ver `README.md`). No necesitas tokens ni accesos todavía.
 2. Abre Claude Code en la raíz del proyecto o workspace y ejecuta `/agentic-flow:init`.
-3. Responde las preguntas. Cada una trae un valor propuesto a partir de lo detectado: el
-   remote git y el stack de cada repo. Te pregunta qué herramientas usas (GitLab o GitHub, Jira
-   o Trello, etc.) y cómo accederás a ellas.
+3. Si el directorio está vacío, el init asume que empiezas un proyecto desde cero y
+   ofrece lanzar `/agentic-flow:discovery` para guiarte por aspectos de negocio, técnicos
+   y de riesgos; ese contexto alimenta `PROJECT_KNOWLEDGE.md` y propone defaults para el
+   resto del init. En proyectos existentes, responde las preguntas con los valores
+   propuestos a partir de lo detectado (remote git y stack de cada repo); te pregunta qué
+   herramientas usas (GitLab o GitHub, Jira o Trello, etc.) y cómo accederás a ellas.
 4. En el paso de conocimiento:
    - Adopta un documento existente, o genera uno nuevo. Para generarlo responde las
      preguntas iniciales, deja que analice los repos y contesta la entrevista hasta que

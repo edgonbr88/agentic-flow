@@ -24,7 +24,7 @@ except ImportError:
 from install_agents import AGENT_NAMES
 
 SKILL_NAMES = set((
-    "init", "knowledge", "refine", "plan", "implement", "review", "test", "remediate", "backport",
+    "init", "discovery", "knowledge", "refine", "plan", "implement", "review", "test", "remediate", "backport",
 ))
 SCHEMA = "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json"
 RUNTIME_DIRS = ("agents", "core", "skills", "templates", "examples")
@@ -212,7 +212,7 @@ def main(argv: list[str] | None = None) -> int:
     if errors:
         print("\n".join(errors), file=sys.stderr)
         return 1
-    print("OK: paquete de Codex válido (9 skills y 7 agentes)")
+    print("OK: paquete de Codex válido (10 skills y 7 agentes)")
     return 0
 
 

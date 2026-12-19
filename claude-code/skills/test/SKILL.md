@@ -74,7 +74,8 @@ existe, y el adaptador del framework:
 4. Escribe `<artifacts_dir>/stories/<KEY>/test-results.md` y, si hay al menos un FAIL,
    `correction-plan.md`, con el formato de
    `${CLAUDE_PLUGIN_ROOT}/skills/test/references/results-format.md`. Para la causa probable
-   usa `plan.md`, el diff de la rama y `knowledge.primary`.
+   usa `plan.md`, el diff de la rama, `knowledge.primary` y el `knowledge.module_file` de
+   los módulos afectados.
 5. Reporta: estado general (APROBADO/RECHAZADO), X/Y PASS, rutas de los archivos, resumen
    de fallas críticas y siguiente paso (corregir con el implementor sobre la misma rama y
    volver a ejecutar).

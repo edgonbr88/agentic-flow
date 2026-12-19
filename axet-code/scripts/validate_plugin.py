@@ -181,7 +181,7 @@ def main(argv: list[str] | None = None) -> int:
     if errors:
         print("\n".join(errors), file=sys.stderr)
         return 1
-    print("OK: paquete de aXet.code válido (9 skills y 7 agentes)")
+    print("OK: paquete de aXet.code válido (10 skills y 7 agentes)")
     return 0
 
 if __name__ == "__main__":

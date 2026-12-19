@@ -23,7 +23,7 @@ Lee antes: `<PLUGIN_ROOT>/core/shared/overview.md` y `<PLUGIN_ROOT>/core/vcs/ove
 1. **Leer el plan** `<artifacts_dir>/stories/<KEY>/plan.md` (y `spec.md` si existe).
    - Si no tiene la línea `Estado: LISTO` (o dice `PRELIMINAR`), detente: pide completar el plan con `/agentic-flow-plan <KEY>`. No implementes sobre un plan incompleto.
    - Extrae repos, tareas en orden, restricciones globales y criterios de aceptación.
-2. **Reglas del proyecto.** Lee `<rules_dir>/coding-rules.md` (obligatorias) y los fragmentos relevantes de `knowledge.primary`.
+2. **Reglas del proyecto.** Lee `<rules_dir>/coding-rules.md` (obligatorias), los fragmentos relevantes de `knowledge.primary` y el `knowledge.module_file` **solo** de los subdirectorios/módulos que toca el plan (incorporando otro si durante la implementación queda involucrado).
 3. **Verificar repos.** Para cada repo del plan: existe `repos[].path` con clon local y la rama `branches.integration` existe en el remoto. Si falta el clon o la rama, detente y pide indicación (no implementes por API salvo que el usuario lo autorice).
 4. **Compuerta `implement-start`.** Presenta y espera confirmación:
    ```

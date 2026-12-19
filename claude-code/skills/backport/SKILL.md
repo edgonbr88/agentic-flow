@@ -107,7 +107,8 @@ Valores: `{production}` = `branches.production`, `{integration}` = `branches.int
 
 ## Conocimiento
 
-Al iniciar lee `knowledge.primary`. Al terminar aplica
+Al iniciar lee `knowledge.primary` y, si existe, el `knowledge.module_file` solo del repo
+a sincronizar. Al terminar aplica
 `${CLAUDE_PLUGIN_ROOT}/skills/shared/knowledge.md`. Para este rol suele calificar:
 archivos que entran en conflicto de forma recurrente y cómo se resolvieron, y la
 configuración de merge del proveedor (p. ej. squash por defecto en el proyecto).

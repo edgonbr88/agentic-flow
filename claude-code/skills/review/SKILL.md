@@ -77,6 +77,7 @@ Repositorio: <repo> · Rama: `<origen>` → `<destino>` · Archivos revisados: <
 
 ## Conocimiento
 
-Al terminar aplica `${CLAUDE_PLUGIN_ROOT}/skills/shared/knowledge.md`. Para este rol suele
+Al iniciar lee `knowledge.primary` y, si existe, el `knowledge.module_file` **solo** de
+los subdirectorios/módulos tocados por el diff. Al terminar aplica `${CLAUDE_PLUGIN_ROOT}/skills/shared/knowledge.md`. Para este rol suele
 calificar: un tipo de error que se repite entre PRs (sugiere además agregarlo como regla en
 `review-rules.md`), convenciones implícitas del equipo detectadas en la revisión.

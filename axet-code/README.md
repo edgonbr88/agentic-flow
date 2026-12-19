@@ -1,8 +1,9 @@
 # agentic-flow para aXet.code
 
-Paquete con nueve skills y siete agentes para configurar un proyecto, refinar historias,
-planificar, implementar con TDD, revisar PRs/MRs, generar pruebas E2E, remediar
-vulnerabilidades y preparar backports.
+Paquete con diez skills y siete agentes para configurar un proyecto (incluyendo
+descubrimiento guiado para proyectos desde cero), refinar historias, planificar,
+implementar con TDD, revisar PRs/MRs, generar pruebas E2E, remediar vulnerabilidades y
+preparar backports.
 
 aXet.code no tiene plugins ni marketplace local, así que el paquete se instala con
 `install.py`: copia las skills y los agentes a sus carpetas nativas y deja `core/`,
@@ -34,7 +35,7 @@ Crea, dentro de `/ruta/al/proyecto/.axet-code/`:
 
 | Ruta | Contenido |
 |---|---|
-| `skills/agentic-flow-<skill>/` | Las nueve skills con sus `references/` |
+| `skills/agentic-flow-<skill>/` | Las diez skills con sus `references/` |
 | `agents/agentic-flow-<rol>.md` | Los siete agentes |
 | `agentic-flow/` | `core/`, `scripts/`, `templates/` y `examples/` |
 
@@ -70,14 +71,18 @@ Abre aXet.code en la raíz del proyecto o del workspace multi-repo y escribe:
 ```
 
 El asistente detecta repos, ramas y stack, y pregunta con `ask_user` qué herramientas usarás
-(GitLab o GitHub, Jira o Trello, etc.) y cómo accederás a ellas. Si algo de acceso aún no está
-preparado no es un problema: queda como pendiente. Tras revisar el resultado, genera:
+(GitLab o GitHub, Jira o Trello, etc.) y cómo accederás a ellas. Si el directorio está vacío,
+asume que vas a empezar un proyecto desde cero y ofrece lanzar `%agentic-flow-discovery` para
+guiarte sobre negocio, aspectos técnicos y riesgos antes de configurar las integraciones. Si
+algún acceso aún no está preparado no es un problema: queda como pendiente. Tras revisar el
+resultado, genera:
 
 - `.axet-code/agentic-flow.yaml`: proveedores, repos, comandos, ramas, tracker, pruebas,
   seguridad y conocimiento.
 - `.axet-code/rules/`: reglas de código, revisión, historias, pruebas y planificación.
   Cada skill lee explícitamente las que necesita.
-- `PROJECT_KNOWLEDGE.md`, o el documento existente que elijas adoptar.
+- `PROJECT_KNOWLEDGE.md` (contexto global e índice), o el documento existente que elijas
+  adoptar, más `KNOWLEDGE.md` por subdirectorio/módulo en modo modular para ahorrar contexto.
 - `.agentic/`, o el `artifacts_dir` configurado, para artefactos del flujo.
 - `.agentic-flow.env`: variables vacías para que pegues tus credenciales (ignorado por git y añadido a `.axetcode-denylist` para que el agente no pueda leerlo).
 - Opcionalmente un bloque en `AGENTS.md`, delimitado por
@@ -135,8 +140,9 @@ y `review`. El esquema completo está en [core/shared/config.md](./core/shared/c
 
 | Skill en el chat | Resultado |
 |---|---|
-| `%agentic-flow-init [check \| edit <sección>]` | Configuración y validación |
-| `%agentic-flow-knowledge [generate \| refresh \| audit \| agents-md]` | Conocimiento y bloque de `AGENTS.md` |
+| `%agentic-flow-init [check \| edit <sección>]` | Configuración y validación (si el directorio está vacío, activa el descubrimiento desde cero) |
+| `%agentic-flow-discovery [completar]` | Descubrimiento guiado de negocio, aspectos técnicos y riesgos para proyectos desde cero |
+| `%agentic-flow-knowledge [generate \| split \| refresh \| audit \| agents-md]` | Conocimiento (índice global + `KNOWLEDGE.md` por módulo) y bloque de `AGENTS.md` |
 | `%agentic-flow-refine [<id>]` | Historia refinada y criterios de aceptación |
 | `%agentic-flow-plan [<KEY>]` | `spec.md` y `plan.md` |
 | `%agentic-flow-implement <KEY>` | Implementación probada, PR por repo y `test-plan.md` |

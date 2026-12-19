@@ -20,7 +20,7 @@ AGENT_NAMES = (
     "agentic-flow-backport",
 )
 SKILL_NAMES = tuple(f"agentic-flow-{name}" for name in (
-    "init", "knowledge", "refine", "plan", "implement", "review", "test", "remediate", "backport",
+    "init", "discovery", "knowledge", "refine", "plan", "implement", "review", "test", "remediate", "backport",
 ))
 PLUGIN_DIRS = ("core", "templates", "examples")
 SCRIPT_FILES = ("_http.py", "bitbucket.py", "github_vulns.py", "gitlab_vulns.py", "jira.py", "trello.py")

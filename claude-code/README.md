@@ -46,8 +46,8 @@ claude --plugin-dir /ruta/a/agentic-flow/claude-code
 ```
 
 **c) Verificar:** en una sesión escribe `/agentic-flow:`. El menú debe mostrar `init`,
-`knowledge`, `refine`, `plan`, `implement`, `review`, `test`, `remediate` y `backport`.
-`/agents` debe listar los agentes `agentic-flow:*`.
+`discovery`, `knowledge`, `refine`, `plan`, `implement`, `review`, `test`, `remediate` y
+`backport`. `/agents` debe listar los agentes `agentic-flow:*`.
 
 ## Configuración
 
@@ -66,8 +66,11 @@ En la raíz del proyecto (o del workspace con varios repos), abre Claude Code y 
 ```
 
 El init detecta lo que hay (remotes git, stack de cada repo y, si existen, CLIs, servidores MCP
-y variables) y pregunta de a una cosa, con valores propuestos. Si algo de eso aún no está
-preparado no es un problema: queda como pendiente.
+y variables) y pregunta de a una cosa, con valores propuestos. Si el directorio está vacío,
+asume que vas a empezar un proyecto desde cero y ofrece iniciar el descubrimiento guiado
+(`/agentic-flow:discovery`) para indagar sobre negocio, aspectos técnicos y riesgos antes de
+configurar las integraciones. Si algún acceso aún no está preparado no es un problema: queda
+como pendiente.
 
 1. **Repositorio:** qué herramienta usas (GitLab, GitHub, Bitbucket…), cloud o self-hosted, y qué modo de acceso usarás.
 2. **Repos y comandos:** uno o varios, y los comandos de formato, test y build de cada uno.
@@ -151,19 +154,31 @@ Un documento con lo que un agente necesita saber del proyecto: propósito y nego
 arquitectura, componentes, tecnologías, integraciones, reglas de negocio, convenciones,
 ambientes y decisiones. Se configura en `knowledge.primary`.
 
+- **Modo modular por subdirectorio** (`knowledge.modular: auto | true | false`,
+  `knowledge.module_file: KNOWLEDGE.md`): en proyectos multi-repo o con varios módulos
+  independientes, `PROJECT_KNOWLEDGE.md` funciona como contexto global e índice ligero, y
+  cada subdirectorio con responsabilidad propia tiene su `KNOWLEDGE.md`. Los agentes solo
+  cargan los módulos involucrados en la tarea para ahorrar contexto, y registran cada
+  aprendizaje en su nivel (local o transversal).
 - **Generación** (`/agentic-flow:knowledge generate`, también desde el init):
   1. Preguntas iniciales sobre el proyecto.
   2. Análisis de cada repo en paralelo.
-  3. Una entrevista para enriquecer lo que el código no dice (negocio, decisiones,
+  3. Elección de estructura (único vs. modular con `KNOWLEDGE.md` por subdirectorio).
+  4. Una entrevista para enriquecer lo que el código no dice (negocio, decisiones,
      problemas conocidos). Respondes hasta que digas "suficiente".
-  4. Confirmación del índice y escritura.
-- **Mantenimiento:** cada rol, al terminar, agrega o actualiza el archivo **solo** si
-  encontró algo importante, duradero y que no esté ya escrito. No es una bitácora: no
-  registra lo que se hizo, solo lo que conviene saber. Si algo contradice lo escrito,
-  pregunta antes de cambiarlo. Los subagentes que corren en paralelo no editan el archivo:
-  devuelven `KNOWLEDGE_CANDIDATES` y la sesión principal los consolida.
-- `/agentic-flow:knowledge refresh` revisa el archivo contra el estado actual del código.
-- `/agentic-flow:knowledge audit` busca contradicciones, duplicados y secciones vacías.
+  5. Confirmación del índice y escritura.
+- **División** (`/agentic-flow:knowledge split`): migra un `PROJECT_KNOWLEDGE.md`
+  monolítico existente al modo modular (índice global + `KNOWLEDGE.md` por módulo).
+- **Mantenimiento:** cada rol, al terminar, agrega o actualiza el archivo correspondiente
+  (módulo local o principal global) **solo** si encontró algo importante, duradero y que
+  no esté ya escrito. No es una bitácora: no registra lo que se hizo, solo lo que conviene
+  saber. Si algo contradice lo escrito, pregunta antes de cambiarlo. Los subagentes que
+  corren en paralelo no editan archivos de conocimiento: devuelven `KNOWLEDGE_CANDIDATES`
+  y la sesión principal los consolida.
+- `/agentic-flow:knowledge refresh [<ruta>]` revisa el archivo principal y los módulos (o
+  solo un subdirectorio) contra el estado actual del código.
+- `/agentic-flow:knowledge audit [<ruta>]` busca contradicciones, enlaces rotos en el
+  índice, duplicados entre principal y módulos, y secciones vacías.
 - `/agentic-flow:knowledge claude-md` agrega o actualiza el bloque en `CLAUDE.md`.
 - Para desactivar el mantenimiento automático: `knowledge.feedback: off`.
 
@@ -171,8 +186,9 @@ ambientes y decisiones. Se configura en `knowledge.primary`.
 
 | Comando | Qué hace |
 |---|---|
-| `/agentic-flow:init [check \| edit <sección>]` | Configuración guiada |
-| `/agentic-flow:knowledge [generate \| refresh \| audit \| claude-md]` | Archivo de conocimiento |
+| `/agentic-flow:init [check \| edit <sección>]` | Configuración guiada (si el directorio está vacío, activa el descubrimiento desde cero) |
+| `/agentic-flow:discovery [completar]` | Descubrimiento guiado de negocio, aspectos técnicos y riesgos para proyectos desde cero |
+| `/agentic-flow:knowledge [generate \| split \| refresh \| audit \| claude-md]` | Archivo de conocimiento (índice global + `KNOWLEDGE.md` por módulo) |
 | `/agentic-flow:refine [<id>]` | Refina un ítem del tracker con el usuario y lo deja listo |
 | `/agentic-flow:plan [<KEY>]` | Genera `spec.md` y `plan.md` de una historia |
 | `/agentic-flow:implement <KEY>` | Implementa el plan con TDD, abre un PR por repo y genera el plan de pruebas |

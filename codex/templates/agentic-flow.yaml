@@ -56,7 +56,9 @@ tracker:
   id_prefix: null                     # solo trackers sin claves nativas (Trello): p. ej. TS
 
 knowledge:
-  primary: PROJECT_KNOWLEDGE.md       # archivo de conocimiento vivo
+  primary: PROJECT_KNOWLEDGE.md       # archivo de conocimiento vivo (contexto global e índice)
+  modular: auto                       # auto | true | false (KNOWLEDGE.md por subdirectorio/módulo)
+  module_file: KNOWLEDGE.md           # archivo de conocimiento dentro de cada subdirectorio/módulo
   docs: []                            # documentos adicionales de solo lectura
   rules_dir: .codex/rules
   feedback: selective                 # selective | off

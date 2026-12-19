@@ -10,10 +10,15 @@ selecciona las skills escribiendo `%agentic-flow-`.
 %agentic-flow-init
 ```
 
-Durante el init indica qué herramientas usas (GitLab o GitHub, Jira o Trello, etc.),
-cómo accederás a ellas, los comandos de cada repo y las ramas. Los estados del tracker
-se leen cuando haya acceso; si aún no lo hay, quedan pendientes. Adopta un documento de conocimiento o genera uno mediante la entrevista.
-Revisa `.axet-code/agentic-flow.yaml` y las reglas de `.axet-code/rules/`. El bloque de
+Durante el init, si el directorio está vacío, el asistente asume que empiezas un
+proyecto desde cero y ofrece lanzar `%agentic-flow-discovery` para indagar sobre
+negocio, aspectos técnicos y riesgos; ese contexto alimenta `PROJECT_KNOWLEDGE.md` y
+propone defaults para el resto de la configuración. En proyectos existentes, indica qué
+herramientas usas (GitLab o GitHub, Jira o Trello, etc.), cómo accederás a ellas, los
+comandos de cada repo y las ramas. Los estados del tracker se leen cuando haya acceso;
+si aún no lo hay, quedan pendientes. Adopta un documento de conocimiento o genera uno
+(único o modular por subdirectorio) mediante la entrevista. Revisa
+`.axet-code/agentic-flow.yaml` y las reglas de `.axet-code/rules/`. El bloque de
 `AGENTS.md` es opcional y tiene marcadores propios de aXet.code.
 
 Al terminar, el init te entrega la lista de **accesos pendientes** y deja `.agentic-flow.env`

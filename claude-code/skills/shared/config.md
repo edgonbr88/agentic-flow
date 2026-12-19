@@ -47,7 +47,9 @@ Leer la config con la herramienta Read (es YAML legible; no hace falta parser).
 | `tracker.assignee` | `me` \| id \| `null` | `me` | filtro de "mis historias" |
 | `tracker.states.<estado>` | nombre o lista de nombres reales | — | estados lógicos: `to_refine`, `ready`, `in_progress`, `in_review`, `done` |
 | `tracker.id_prefix` | texto o `null` | `null` | solo trackers sin claves nativas (Trello): `TS` → `TS-07` |
-| `knowledge.primary` | ruta | `PROJECT_KNOWLEDGE.md` | archivo de conocimiento vivo |
+| `knowledge.primary` | ruta | `PROJECT_KNOWLEDGE.md` | archivo de conocimiento vivo (contexto global e índice) |
+| `knowledge.modular` | `auto` \| `true` \| `false` | `auto` | activa conocimiento por subdirectorio/módulo (`auto` lo propone en multi-repo o proyectos con varios módulos) |
+| `knowledge.module_file` | nombre de archivo | `KNOWLEDGE.md` | archivo de conocimiento local dentro de cada subdirectorio/módulo con responsabilidad propia |
 | `knowledge.docs` | lista de rutas | `[]` | documentos adicionales de solo lectura |
 | `knowledge.rules_dir` | ruta | `.claude/rules` | `coding-rules.md`, `review-rules.md`, `story-template.md`, `testing.md`, `planning.md` |
 | `knowledge.feedback` | `selective` \| `off` | `selective` | mantenimiento del archivo de conocimiento |

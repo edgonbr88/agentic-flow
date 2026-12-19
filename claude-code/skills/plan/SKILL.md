@@ -32,7 +32,9 @@ Lee antes: `${CLAUDE_PLUGIN_ROOT}/skills/shared/SKILL.md`, la skill `tracker` y
      aclaraciones ya acordadas.
    - Usa el resultado completo (título, descripción, criterios, comentarios) como fuente de
      verdad.
-2. **Contexto técnico (solo para decidir).** Lee `knowledge.primary`, los `knowledge.docs`
+2. **Contexto técnico (solo para decidir).** Lee `knowledge.primary` (contexto global e
+   índice), el `knowledge.module_file` **solo** de los subdirectorios/módulos afectados
+   (agregando otros bajo demanda si la exploración los involucra), los `knowledge.docs`
    relevantes y `<rules_dir>/planning.md` y `<rules_dir>/coding-rules.md` si existen.
    Identifica capas y repos afectados, convenciones y trampas conocidas. **No vuelques ese
    contenido en el plan.**

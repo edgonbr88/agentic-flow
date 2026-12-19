@@ -91,5 +91,33 @@ class ValidatePluginTest(unittest.TestCase):
         for label in ("configuración de Codex", "herramienta de otro cliente", "espacio de nombres"):
             self.assertTrue(any(label in e for e in errors), label)
 
+    def test_greenfield_discovery_flow_is_wired(self):
+        init_text = (PACKAGE / "skills/agentic-flow-init/SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("directorio vacío", init_text)
+        self.assertIn("%agentic-flow-discovery", init_text)
+        detection_text = (PACKAGE / "skills/agentic-flow-init/references/detection.md").read_text(encoding="utf-8")
+        self.assertIn("Proyecto desde cero", detection_text)
+        guide_text = (PACKAGE / "skills/agentic-flow-discovery/references/discovery-guide.md").read_text(encoding="utf-8")
+        for topic in (
+            "Problema y propuesta de valor", "Métricas de éxito (KPIs)", "Alcance y MVP",
+            "Restricciones de tiempo y presupuesto", "Modelo de retorno", "Gobernanza y stakeholders",
+            "Escala y rendimiento", "Construir vs. comprar (Build vs. Buy)", "Stack y capacidades del equipo",
+            "Integraciones y datos", "Seguridad y cumplimiento legal", "Infraestructura y operación",
+            "Mantenimiento y costos recurrentes", "Supuestos críticos", "Dependencias externas",
+        ):
+            self.assertIn(topic, guide_text)
+
+    def test_modular_knowledge_is_configured_and_documented(self):
+        cfg = yaml.safe_load((PACKAGE / "templates/agentic-flow.yaml").read_text(encoding="utf-8"))
+        self.assertEqual(cfg["knowledge"]["modular"], "auto")
+        self.assertEqual(cfg["knowledge"]["module_file"], "KNOWLEDGE.md")
+        self.assertTrue((PACKAGE / "templates/knowledge-module.md").is_file())
+        k_skill = (PACKAGE / "skills/agentic-flow-knowledge/SKILL.md").read_text(encoding="utf-8")
+        for needle in ("### split", "templates/knowledge-module.md", "knowledge.modular"):
+            self.assertIn(needle, k_skill)
+        k_contract = (PACKAGE / "core/shared/knowledge.md").read_text(encoding="utf-8")
+        for needle in ("Conocimiento modular por subdirectorio", "Carga bajo demanda", "module_file"):
+            self.assertIn(needle, k_contract)
+
 if __name__ == "__main__":
     unittest.main()

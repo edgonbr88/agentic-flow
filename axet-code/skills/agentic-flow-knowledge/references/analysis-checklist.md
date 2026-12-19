@@ -23,3 +23,17 @@ Cómo trabajar:
 - No leas archivos generados ni dependencias (`node_modules/`, `target/`, `build/`, `dist/`).
 - Para repos grandes, muestrea: un controlador, un servicio y una entidad por módulo.
 - Registra los vacíos (lo que el código no responde) como insumo de la entrevista.
+
+## Reparto en modo modular (índice + subdirectorios)
+
+Cuándo crear un `<subdirectorio>/<module_file>` (por defecto `KNOWLEDGE.md`):
+
+- **Sí aplica:** cada repositorio en un workspace multi-repo, o subdirectorios/módulos con responsabilidad, stack o ciclo propio (p. ej. `backend/`, `frontend/`, `services/billing/`, `packages/auth/`, `infra/`, `e2e/`).
+- **No aplica:** carpetas triviales o sin dominio propio (`utils/`, `helpers/`, `assets/`, `types/`, `static/`, `scripts/` menores).
+
+Qué va en cada nivel (evita duplicar entre ambos):
+
+| Nivel | Qué incluir |
+|---|---|
+| **Principal (`knowledge.primary`)** | Visión y negocio, arquitectura general, tabla índice de módulos/subdirectorios (ruta, responsabilidad, stack, ruta al `KNOWLEDGE.md` y cuándo cargarlo), contratos y flujos **entre** módulos, seguridad y convenciones globales, riesgos del proyecto |
+| **Local (`<subdirectorio>/<module_file>`)** | Responsabilidad y punto de entrada local, stack/comandos propios, estructura interna y flujos locales, entidades/tablas y contratos propios, integraciones/variables locales, convenciones y trampas específicas de ese subdirectorio |

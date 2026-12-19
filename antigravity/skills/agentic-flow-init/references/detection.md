@@ -2,6 +2,14 @@
 
 Todo es de solo lectura. Ejecuta desde la raíz del proyecto.
 
+## Proyecto desde cero (directorio vacío)
+
+| Qué | Cómo |
+|---|---|
+| ¿Hay proyecto existente? | Listar entradas de la raíz (`ls -A`) y revisar si existen archivos de código fuente, manifiestos (`package.json`, `pom.xml`, `build.gradle*`, `pyproject.toml`, `go.mod`, `Cargo.toml`, etc.), documentación con contenido o repos git con archivos/commits |
+| Qué ignorar al evaluar si está vacío | Carpeta `.agents/` (p. ej. instalación de plugins del proyecto), `.git/` vacío (sin commits ni archivos rastreados), `.gitignore`, `.DS_Store`, `LICENSE` o un `README.md` vacío |
+| Resultado | Si no hay archivos de proyecto ni repos con contenido → clasificar como **proyecto desde cero (directorio vacío)** para activar el descubrimiento guiado (`agentic-flow-discovery`) |
+
 ## Repositorio y repos
 
 | Qué | Cómo |
